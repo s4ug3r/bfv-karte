@@ -4,6 +4,7 @@
 import type { Match } from '../types/match';
 import { formatKickoff } from './date';
 import { formatVenueAddress } from './maps';
+import { buildShareUrl } from './shareLink';
 
 /** Übliche Dauer inkl. Pause – Jugendspiele sind kürzer, 2 Stunden passt für alle als Kalenderblock. */
 const EVENT_DURATION_MS = 2 * 60 * 60 * 1000;
@@ -85,7 +86,8 @@ export function shareText(m: Match): string {
  */
 export async function shareMatch(m: Match): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   const text = shareText(m);
-  const url = m.detailUrl ?? window.location.origin;
+  // Link in die App: öffnet dort direkt dieses Spiel (auch für Leute ohne die App)
+  const url = buildShareUrl(m, window.location.origin);
   if (typeof navigator.share === 'function') {
     try {
       await navigator.share({ title: matchTitle(m), text, url });

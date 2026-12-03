@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { berlinLocalToUtc, getDateRange, parseKickoff, toBerlinDateKey, formatTime } from './date';
+import { berlinLocalToUtc, formatTime, getDateRange, matchState, parseKickoff, toBerlinDateKey } from './date';
 
 describe('Zeitzone Europe/Berlin', () => {
   it('rechnet Winterzeit (UTC+1) korrekt um', () => {
@@ -72,5 +72,15 @@ describe('getDateRange', () => {
   it('Zeitraum in der Vergangenheit ergibt leeren Bereich', () => {
     const r = getDateRange('custom', now, '2026-10-01', '2026-10-05');
     expect(r.from.getTime()).toBeGreaterThan(r.to.getTime());
+  });
+});
+
+describe('matchState', () => {
+  const now = new Date('2026-12-06T14:00:00Z');
+  it('unterscheidet kommt noch, läuft, beendet und Ergebnis folgt', () => {
+    expect(matchState({ kickoff: '2026-12-06T15:00:00Z' }, now)).toBe('upcoming');
+    expect(matchState({ kickoff: '2026-12-06T13:30:00Z' }, now)).toBe('running');
+    expect(matchState({ kickoff: '2026-12-06T10:00:00Z' }, now)).toBe('pending');
+    expect(matchState({ kickoff: '2026-12-06T13:30:00Z', score: { home: 2, away: 1 } }, now)).toBe('finished');
   });
 });

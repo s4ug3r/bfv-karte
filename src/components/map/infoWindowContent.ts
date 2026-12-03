@@ -7,6 +7,7 @@ import { CATEGORY_COLOR, CATEGORY_LABEL } from '../../utils/classify';
 import { formatKickoff } from '../../utils/date';
 import { formatDistance } from '../../utils/distance';
 import { buildRouteUrl, formatVenueAddress } from '../../utils/maps';
+import { displayCompetition } from '../../utils/tournaments';
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -33,7 +34,13 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
   top.append(el('span', 'ml-auto text-xs font-medium text-slate-500', formatDistance(match.distanceKm)));
   root.append(top);
 
-  root.append(el('div', 'text-sm font-semibold text-bfv-800', formatKickoff(match.kickoff)));
+  root.append(
+    el(
+      'div',
+      'text-sm font-semibold text-bfv-800',
+      match.score ? `${formatKickoff(match.kickoff)} · Endstand ${match.score.home}:${match.score.away}` : formatKickoff(match.kickoff),
+    ),
+  );
 
   const teams = el('div', 'mt-1.5 text-base font-bold leading-snug');
   teams.append(document.createTextNode(match.homeTeam));
@@ -41,7 +48,7 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
   teams.append(document.createTextNode(match.awayTeam));
   root.append(teams);
 
-  if (match.competition) root.append(el('div', 'mt-1 text-sm text-slate-600', match.competition));
+  if (match.competition) root.append(el('div', 'mt-1 text-sm text-slate-600', displayCompetition(match)));
 
   const venue = el('div', 'mt-3 rounded-lg bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-700');
   venue.append(el('div', 'font-semibold text-slate-900', match.venue.name));

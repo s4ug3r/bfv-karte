@@ -12,6 +12,7 @@ import { config } from '../../config';
 import type { Match, Venue } from '../../types/match';
 import type { MatchDataProvider, MatchQuery } from '../../types/provider';
 import { classifyCategory, extractAgeClass, isIndoorMatch } from '../../utils/classify';
+import { parseResult } from '../../utils/form';
 import { parseKickoff } from '../../utils/date';
 import { safeHttpUrl } from '../../utils/maps';
 import { clubsInRadius, type AreaIndex } from '../bfv/areaIndex';
@@ -88,6 +89,7 @@ export function mapBfvMatch(
     },
     detailUrl: matchUrl(m.matchId),
     indoor: isIndoorMatch(kickoff, m.competitionName, m.competitionType, m.teamType) || undefined,
+    score: parseResult(m.result) ?? undefined,
     bfv: {
       matchId: m.matchId,
       compoundId: m.compoundId,

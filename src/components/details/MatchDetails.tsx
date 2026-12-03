@@ -11,12 +11,14 @@ import {
   formatDayMonth,
   formatRelativeKickoff,
   formatTime,
+  matchState,
   formatWeekdayShort,
   toBerlinDateKey,
 } from '../../utils/date';
 import { formatDistance } from '../../utils/distance';
 import { clubName } from '../../utils/favorites';
 import { recentGames, upcomingGames, type TeamGame } from '../../utils/form';
+import { displayCompetition } from '../../utils/tournaments';
 import { buildRouteUrl, formatVenueAddress } from '../../utils/maps';
 import { downloadIcs, shareMatch } from '../../utils/share';
 import { normalizeText } from '../../utils/text';
@@ -50,8 +52,18 @@ export function MatchDetails(p: Props) {
   const { match: m } = p;
   const color = CATEGORY_COLOR[m.category];
   const address = formatVenueAddress(m.venue);
+  const state = matchState(m, p.now);
+  const running = state === 'running';
   const relative = formatRelativeKickoff(m.kickoff, p.now);
-  const running = relative === 'läuft';
+  // Abzeichen nur, wenn es mehr sagt als Tag und Uhrzeit daneben
+  const badge =
+    state === 'finished'
+      ? 'beendet'
+      : state === 'pending'
+        ? 'Ergebnis folgt'
+        : running || relative.startsWith('in ')
+          ? relative
+          : null;
 
   return (
     <div className="space-y-4">
@@ -62,11 +74,20 @@ export function MatchDetails(p: Props) {
             <p className="text-xs font-medium text-bfv-100/90">{formatDayHeading(toBerlinDateKey(new Date(m.kickoff)), p.now)}</p>
             <p className="font-display text-3xl font-semibold leading-none tabular-nums">{formatTime(m.kickoff)} Uhr</p>
           </div>
-          <span
-            className={`rounded-full px-2.5 py-1 text-xs font-bold ${running ? 'bg-green-500 text-white' : 'bg-white/15 text-white'}`}
-          >
-            {relative}
-          </span>
+          {m.score ? (
+            <div className="text-right">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-bfv-100/90">Endstand</p>
+              <p className="font-display text-4xl font-bold leading-none tabular-nums">
+                {m.score.home}:{m.score.away}
+              </p>
+            </div>
+          ) : badge ? (
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-bold ${running ? 'bg-green-500 text-white' : 'bg-white/15 text-white'}`}
+            >
+              {badge}
+            </span>
+          ) : null}
         </div>
 
         <div className="space-y-3 p-4">
@@ -76,7 +97,7 @@ export function MatchDetails(p: Props) {
               {m.ageClass ? ` ${m.ageClass}` : ''}
             </span>
             {m.indoor && <IndoorBadge />}
-            {m.competition && <span className="font-medium text-slate-600">{m.competition}</span>}
+            {m.competition && <span className="font-medium text-slate-600">{displayCompetition(m)}</span>}
           </div>
 
           <div className="font-display text-[22px] font-semibold leading-tight text-slate-900">

@@ -2,7 +2,8 @@ import { memo } from 'react';
 import type { WeatherAt } from '../../services/weather';
 import type { MatchWithDistance } from '../../types/match';
 import { CATEGORY_COLOR, CATEGORY_LABEL } from '../../utils/classify';
-import { formatTime } from '../../utils/date';
+import { formatTime, matchState } from '../../utils/date';
+import { displayCompetition } from '../../utils/tournaments';
 import { formatDistance } from '../../utils/distance';
 import { clubName } from '../../utils/favorites';
 import { IconStar, IndoorBadge } from '../ui';
@@ -32,19 +33,31 @@ export const MatchCard = memo(function MatchCard({
   onOpen,
 }: Props) {
   const color = CATEGORY_COLOR[match.category];
-  const running = new Date(match.kickoff).getTime() <= Date.now();
+  const state = matchState(match);
+  const over = state === 'finished' || state === 'pending';
   return (
     <article
       id={`match-${match.id}`}
-      className={`relative flex scroll-mt-28 overflow-hidden rounded-2xl bg-white shadow-sm shadow-bfv-950/5 ring-1 transition
-        hover:shadow-md active:scale-[0.99] ${active ? 'ring-2 ring-raute' : 'ring-slate-200'}`}
+      className={`relative flex scroll-mt-28 overflow-hidden rounded-2xl shadow-sm shadow-bfv-950/5 ring-1 transition
+        hover:shadow-md active:scale-[0.99] ${over ? 'bg-slate-50' : 'bg-white'} ${active ? 'ring-2 ring-raute' : 'ring-slate-200'}`}
     >
-      {/* Kategorie-Farbstreifen + Anstoß */}
+      {/* Kategorie-Farbstreifen + Anstoß bzw. Endstand */}
       <div className="flex w-[4.25rem] shrink-0 flex-col items-center justify-center gap-1 border-r border-slate-100 py-3 sm:w-[4.75rem]">
-        <span className="font-display text-[22px] font-semibold leading-none tabular-nums text-bfv-900">
-          {formatTime(match.kickoff)}
-        </span>
-        {running ? (
+        {state === 'finished' && match.score ? (
+          <>
+            <span className="font-display text-[24px] font-bold leading-none tabular-nums text-slate-900" aria-label={`Endstand ${match.score.home} zu ${match.score.away}`}>
+              {match.score.home}:{match.score.away}
+            </span>
+            <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Ende · {formatTime(match.kickoff)}</span>
+          </>
+        ) : (
+          <span className={`font-display text-[22px] font-semibold leading-none tabular-nums ${over ? 'text-slate-400' : 'text-bfv-900'}`}>
+            {formatTime(match.kickoff)}
+          </span>
+        )}
+        {state === 'finished' ? null : state === 'pending' ? (
+          <span className="text-center text-[10px] font-semibold leading-tight text-slate-500">Ergebnis folgt</span>
+        ) : state === 'running' ? (
           <span className="rounded-full bg-green-500 px-1.5 text-[10px] font-bold uppercase tracking-wide text-white">
             läuft
           </span>
@@ -63,7 +76,7 @@ export const MatchCard = memo(function MatchCard({
             {match.ageClass ? ` ${match.ageClass}` : ''}
           </span>
           {match.indoor && <IndoorBadge />}
-          {match.competition && <span className="min-w-0 truncate">{match.competition}</span>}
+          {match.competition && <span className="min-w-0 truncate">{displayCompetition(match)}</span>}
           <span className="ml-auto shrink-0 font-semibold tabular-nums text-slate-700">{formatDistance(match.distanceKm)}</span>
         </div>
 

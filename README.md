@@ -86,6 +86,9 @@ Hinweis: Umgebungsvariablen (`.env`) werden beim Build eingebacken – also vor 
 - **Umkreis:** 5 / 10 / 20 / 30 / 50 / 100 km – als Kreis auf der Karte dargestellt.
 - **Übersichtliche Bedienung:** Oben nur Standort (antippen öffnet die Ortssuche) und Kategorie-Chips; alle weiteren Filter und die Umgebungserkundung liegen in einem eigenen Bereich („Filter“), der am Handy von unten und am Desktop von rechts hereinfährt. Die Erkundung erscheint in der Liste nur, wenn etwas zu tun ist.
 - **Hallenspiele:** Hallen-Kreismeisterschaften, Futsal und (im Winter) Turniergruppen wie „U19 Grp. A_06.12_Ort“ werden als **Halle** markiert; Filter „Spielart: Alle / Feld / Halle“ mit Zählern.
+- **Turniere gebündelt:** Hallenspiele derselben Turniergruppe am selben Tag erscheinen ab 3 Spielen als eine aufklappbare Turnier-Karte (lesbarer Name, Zeitraum, Spiele, Mannschaften, Ergebnisse).
+- **Ergebnisse von heute:** Heute schon gespielte Partien bleiben mit Endstand in der Liste (bzw. „Ergebnis folgt“, solange der BFV noch keins hat).
+- **Teilen-Links:** „Teilen“ verschickt einen Link in die App (`/?spiel=…&lat=…&lng=…&ort=…`), der Ort und Spieldetails direkt öffnet – auch bei Leuten, die die App noch nie benutzt haben.
 - **Spieldetails:** Ein Tipp auf ein Spiel (oder „Details“ auf der Karte) öffnet Route, Karte, Kalender, Teilen, bfv.de sowie – bei BFV-Daten – die Ligatabelle (beide Teams hervorgehoben), die Form der letzten 5 Spiele (S/U/N) und die nächsten Spiele beider Mannschaften.
 - **Wetter zum Anpfiff:** Über Open-Meteo (kostenlos, ohne Schlüssel); gesendet werden nur die auf ~10 km gerundeten Koordinaten der Spielorte. Abschaltbar mit `VITE_WEATHER=false`.
 - **Meine Vereine:** Stern neben einem Verein merkt ihn (alle Mannschaften, nur in diesem Browser). Oben erscheinen die nächsten Spiele und die Ergebnisse der letzten 8 Tage der gemerkten Vereine; der Schalter „Nur diese zeigen“ filtert Liste und Karte.

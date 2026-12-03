@@ -8,6 +8,7 @@ import { Sheet } from './components/layout/Sheet';
 import { GeolocationDialog } from './components/location/GeolocationDialog';
 import { Welcome } from './components/location/Welcome';
 import type { ParsedSourceInput } from './services/bfv/sources';
+import { parseShareLink } from './utils/shareLink';
 import { MapPanel } from './components/map/MapPanel';
 import type { MapViewHandle } from './components/map/MapView';
 import { MatchList } from './components/results/MatchList';
@@ -30,7 +31,7 @@ import { useAreaDiscovery, useLoadProgress } from './hooks/useAreaDiscovery';
 import { clubsInRadius, isAreaCovered } from './services/bfv/areaIndex';
 import { getMatchProvider, usesBfvSources } from './services/providers';
 import { RADIUS_OPTIONS, type Filters, type SelectedLocation } from './types/filters';
-import { MATCH_RUNNING_MS, formatDateKey } from './utils/date';
+import { formatDateKey, matchState } from './utils/date';
 
 // Spieldetails (Tabelle, Form …) erst beim ersten Öffnen laden – hält den Start klein
 const MatchDetails = lazy(() => import('./components/details/MatchDetails').then((m) => ({ default: m.MatchDetails })));
@@ -82,9 +83,17 @@ function sanitizeLocation(stored: unknown): SelectedLocation | null {
 
 const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
 
+/** Geteilter Link (?spiel=…&lat=…&lng=…), einmal beim Laden gelesen */
+const sharedLink = typeof window !== 'undefined' ? parseShareLink(window.location.search) : null;
+
 export default function App() {
   // Zuletzt gewählter Standort – nur in diesem Browser gespeichert, damit er beim nächsten Besuch da ist.
-  const [location, setLocation] = usePersistentState<SelectedLocation | null>('bfv.location.v1', null, sanitizeLocation);
+  // Ein geteilter Link bringt seinen Ort mit (auch für neue Nutzer – dann ohne Startbildschirm).
+  const [location, setLocation] = usePersistentState<SelectedLocation | null>(
+    'bfv.location.v1',
+    sharedLink?.location ?? null,
+    (stored) => sharedLink?.location ?? sanitizeLocation(stored),
+  );
   // Startverein aus dem Startbildschirm – nur für die allererste Erkundung
   const [initialSeed, setInitialSeed] = useState<ParsedSourceInput | undefined>();
   // Erster Start: Ort und (optional) Verein wählen lassen
@@ -98,17 +107,22 @@ export default function App() {
       />
     );
   }
-  return <MainView location={location} setLocation={setLocation} initialSeed={initialSeed} />;
+  return (
+    <MainView location={location} setLocation={setLocation} initialSeed={initialSeed} sharedMatchId={sharedLink?.matchId} />
+  );
 }
 
 function MainView({
   location,
   setLocation,
   initialSeed,
+  sharedMatchId,
 }: {
   location: SelectedLocation;
   setLocation: (l: SelectedLocation) => void;
   initialSeed?: ParsedSourceInput;
+  /** Spiel aus einem geteilten Link – Details öffnen, sobald es geladen ist */
+  sharedMatchId?: string;
 }) {
   // ─── Zustand ─────────────────────────────────────────────────────────────
   const [filters, setStoredFilters] = usePersistentState<Filters>('bfv.filters.v1', DEFAULT_FILTERS, sanitizeFilters);
@@ -139,7 +153,11 @@ function MainView({
     () => (filters.favoritesOnly ? result.matches.filter((m) => involvesFavorite(m, favorites.keys)) : result.matches),
     [filters.favoritesOnly, result.matches, favorites.keys],
   );
-  const notOver = (m: { kickoff: string }) => new Date(m.kickoff).getTime() > now.getTime() - MATCH_RUNNING_MS;
+  // "Als Nächstes"/"Meine Vereine": nur, was noch kommt oder gerade läuft
+  const notOver = (m: { kickoff: string; score?: unknown }) => {
+    const s = matchState(m, now);
+    return s === 'upcoming' || s === 'running';
+  };
   // Bei "Nur meine Vereine" zeigt der Vereine-Kasten schon die nächsten Spiele
   const upcoming = shown.length > 3 && !filters.favoritesOnly ? shown.filter(notOver).slice(0, 3) : [];
   const favoriteMatches = result.inArea.filter((m) => notOver(m) && involvesFavorite(m, favorites.keys)).slice(0, 3);
@@ -149,6 +167,19 @@ function MainView({
     () => (detailId ? result.inArea.find((m) => m.id === detailId) ?? null : null),
     [detailId, result.inArea],
   );
+
+  // Geteiltes Spiel öffnen, sobald es in den geladenen Spielen auftaucht (Erkundung kann dauern)
+  const sharedHandled = useRef(false);
+  useEffect(() => {
+    if (!sharedMatchId || sharedHandled.current) return;
+    if (result.inArea.some((m) => m.id === sharedMatchId)) {
+      sharedHandled.current = true;
+      setDetailId(sharedMatchId);
+      setActiveId(sharedMatchId);
+      // Link-Parameter aus der Adresszeile entfernen, damit Neuladen nicht erneut öffnet
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, [sharedMatchId, result.inArea]);
 
   const areaCovered = isAreaCovered(area.index, location, filters.radiusKm);
   const clubsNearby = useMemo(

@@ -5,6 +5,7 @@ import { formatDistance } from '../../utils/distance';
 import type { FavoriteResult } from '../../hooks/useFavoriteResults';
 import type { FavoriteClub } from '../../utils/favorites';
 import { formatDayMonth, formatWeekdayShort } from '../../utils/date';
+import { displayCompetition } from '../../utils/tournaments';
 import { IconStar, IconX, IndoorBadge } from '../ui';
 
 interface UpcomingProps {
@@ -180,7 +181,7 @@ function MatchRows({ matches, now, onSelect }: { matches: MatchWithDistance[]; n
                 <span className="flex items-center gap-1.5 text-xs text-slate-500">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: CATEGORY_COLOR[m.category] }} aria-hidden />
                   {m.indoor && <IndoorBadge />}
-                  <span className="min-w-0 truncate">{m.competition}</span>
+                  <span className="min-w-0 truncate">{displayCompetition(m)}</span>
                   <span className="ml-auto shrink-0 tabular-nums">{formatDistance(m.distanceKm)}</span>
                 </span>
               </span>

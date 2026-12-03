@@ -36,6 +36,7 @@ export function dedupeMatches<T extends Match>(matches: T[]): T[] {
       detailUrl: existing.detailUrl ?? m.detailUrl,
       bfv: existing.bfv ?? m.bfv,
       indoor: existing.indoor || m.indoor || undefined,
+      score: existing.score ?? m.score,
       ageClass: existing.ageClass ?? m.ageClass,
       category: existing.category === 'unbekannt' ? m.category : existing.category,
       venue: { ...existing.venue, location: existing.venue.location ?? m.venue.location },

@@ -3,7 +3,9 @@ import type { WeatherAt } from '../../services/weather';
 import type { Match, MatchWithDistance } from '../../types/match';
 import { formatDayHeading, toBerlinDateKey } from '../../utils/date';
 import { clubKey } from '../../utils/favorites';
+import { groupTournaments } from '../../utils/tournaments';
 import { MatchCard } from './MatchCard';
+import { TournamentCard } from './TournamentCard';
 
 interface Props {
   matches: MatchWithDistance[];
@@ -43,21 +45,27 @@ export function MatchList({ matches, activeId, favoriteKeys, weatherFor, onToggl
             </span>
           </h2>
           <ul className={`grid grid-cols-1 gap-2 ${wide ? 'lg:grid-cols-2 lg:gap-3' : ''}`}>
-            {items.map((m) => (
+            {groupTournaments(items).map((item) =>
+              item.kind === 'tournament' ? (
+                <li key={item.key} className={wide ? 'lg:col-span-2' : ''}>
+                  <TournamentCard matches={item.matches} activeId={activeId} onOpen={onOpen} />
+                </li>
+              ) : (
               // content-visibility: Karten außerhalb des Bildschirms werden nicht gezeichnet –
               // lange Listen (100 km, 30 Tage) scrollen so auch auf älteren Handys flüssig
-              <li key={m.id} className="[contain-intrinsic-size:auto_104px] [content-visibility:auto]">
+              <li key={item.match.id} className="[contain-intrinsic-size:auto_104px] [content-visibility:auto]">
                 <MatchCard
-                  match={m}
-                  active={m.id === activeId}
-                  favHome={favoriteKeys.has(clubKey(m.homeTeam))}
-                  favAway={favoriteKeys.has(clubKey(m.awayTeam))}
-                  weather={weatherFor(m)}
+                  match={item.match}
+                  active={item.match.id === activeId}
+                  favHome={favoriteKeys.has(clubKey(item.match.homeTeam))}
+                  favAway={favoriteKeys.has(clubKey(item.match.awayTeam))}
+                  weather={weatherFor(item.match)}
                   onToggleFavorite={onToggleFavorite}
                   onOpen={onOpen}
                 />
               </li>
-            ))}
+              ),
+            )}
           </ul>
         </section>
       ))}

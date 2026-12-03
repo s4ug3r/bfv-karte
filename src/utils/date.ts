@@ -240,6 +240,19 @@ export function formatDateKey(key: string): string {
 /** So lange gilt ein angepfiffenes Spiel als "läuft gerade" (90 min + Pause + Puffer). */
 export const MATCH_RUNNING_MS = 110 * 60 * 1000;
 
+export type MatchState = 'upcoming' | 'running' | 'finished' | 'pending';
+
+/**
+ * Zustand eines Spiels: kommt noch, läuft, beendet (Endstand bekannt) oder vorbei ohne Ergebnis
+ * ("Ergebnis folgt" – der BFV trägt es meist erst nach dem Spiel ein).
+ */
+export function matchState(m: { kickoff: string; score?: unknown }, now: Date = new Date()): MatchState {
+  if (m.score) return 'finished';
+  const diff = now.getTime() - new Date(m.kickoff).getTime();
+  if (diff < 0) return 'upcoming';
+  return diff < MATCH_RUNNING_MS ? 'running' : 'pending';
+}
+
 /**
  * Kurze, relative Anstoßzeit für "Als Nächstes":
  * "läuft", "in 25 Min.", "heute 15:00", "morgen 11:00", "Sa. 14:00".
