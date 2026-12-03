@@ -6,6 +6,7 @@ import { Header } from './components/layout/Header';
 import { MobileNav, type MobileTab } from './components/layout/MobileNav';
 import { Sheet } from './components/layout/Sheet';
 import { GeolocationDialog } from './components/location/GeolocationDialog';
+import { Welcome } from './components/location/Welcome';
 import { MapPanel } from './components/map/MapPanel';
 import type { MapViewHandle } from './components/map/MapView';
 import { MatchList } from './components/results/MatchList';
@@ -59,31 +60,36 @@ function sanitizeFilters(stored: unknown): Filters {
   };
 }
 
-/** Gespeicherten Standort prüfen; bei Unsinn zurück auf Dachau. */
-function sanitizeLocation(stored: unknown): SelectedLocation {
+/**
+ * Gespeicherten Standort prüfen. Es gibt keinen vorgegebenen Ort: Ohne selbst gewählten Ort
+ * (Suche oder GPS) zeigt die App den Startbildschirm. Ein früher automatisch gesetztes
+ * „Dachau“ (source "default") zählt nicht als eigene Wahl.
+ */
+function sanitizeLocation(stored: unknown): SelectedLocation | null {
   const s = (stored ?? {}) as Partial<SelectedLocation>;
   const valid =
     typeof s.lat === 'number' &&
     typeof s.lng === 'number' &&
     Math.abs(s.lat) <= 90 &&
     Math.abs(s.lng) <= 180 &&
-    typeof s.label === 'string';
-  if (!valid) return config.defaultLocation;
-  const source = s.source === 'search' || s.source === 'geolocation' ? s.source : 'default';
-  return { lat: s.lat!, lng: s.lng!, label: s.label!, source };
+    typeof s.label === 'string' &&
+    (s.source === 'search' || s.source === 'geolocation');
+  return valid ? { lat: s.lat!, lng: s.lng!, label: s.label!, source: s.source! } : null;
 }
 
 const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
 
 export default function App() {
+  // Zuletzt gewählter Standort – nur in diesem Browser gespeichert, damit er beim nächsten Besuch da ist.
+  const [location, setLocation] = usePersistentState<SelectedLocation | null>('bfv.location.v1', null, sanitizeLocation);
+  // Erster Start: erst den eigenen Ort wählen lassen
+  if (!location) return <Welcome onSelect={setLocation} />;
+  return <MainView location={location} setLocation={setLocation} />;
+}
+
+function MainView({ location, setLocation }: { location: SelectedLocation; setLocation: (l: SelectedLocation) => void }) {
   // ─── Zustand ─────────────────────────────────────────────────────────────
   const [filters, setStoredFilters] = usePersistentState<Filters>('bfv.filters.v1', DEFAULT_FILTERS, sanitizeFilters);
-  // Zuletzt gewählter Standort – nur in diesem Browser gespeichert, damit er beim nächsten Besuch da ist.
-  const [location, setLocation] = usePersistentState<SelectedLocation>(
-    'bfv.location.v1',
-    config.defaultLocation,
-    sanitizeLocation,
-  );
   const [favTipDismissed, setFavTipDismissed] = usePersistentState<boolean>('bfv.favTip.dismissed', false, (v) => v === true);
   const [view, setView] = useState<ViewMode>('beides');
   // Handy: Liste oder Vollbild-Karte (untere Leiste); Desktop nutzt `view`.
@@ -363,7 +369,6 @@ export default function App() {
               onOpenFilters={() => setFiltersOpen(true)}
               onSelectPlace={setLocation}
               onUseMyLocation={() => setGeoDialogOpen(true)}
-              onResetLocation={() => setLocation(config.defaultLocation)}
               onDismissGeoError={geo.clearError}
             />
 

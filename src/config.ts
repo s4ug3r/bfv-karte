@@ -1,7 +1,7 @@
 /**
  * Zentrale Konfiguration aus Umgebungsvariablen (siehe .env.example).
  */
-import type { RadiusKm, SelectedLocation } from './types/filters';
+import type { RadiusKm } from './types/filters';
 
 // Fallback {} erlaubt das Ausführen außerhalb von Vite (z. B. Skripte)
 const env: ImportMetaEnv = import.meta.env ?? {};
@@ -53,13 +53,6 @@ export const config = {
   bfvMatchUrlTemplate: env.VITE_BFV_MATCH_URL_TEMPLATE ?? 'https://www.bfv.de/ergebnisse/spiel/-/{matchId}',
   bfvStaticUrl: (env.VITE_BFV_STATIC_URL ?? '').trim() || '/data/matches.json',
 
-  /** Standardzentrum: Dachau, Bayern. */
-  defaultLocation: {
-    lat: 48.2603,
-    lng: 11.4342,
-    label: 'Dachau, Bayern',
-    source: 'default',
-  } satisfies SelectedLocation,
   defaultRadiusKm: 20 as RadiusKm,
 
   cache: {

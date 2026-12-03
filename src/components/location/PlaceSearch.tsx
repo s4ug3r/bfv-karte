@@ -9,16 +9,20 @@ import { IconPin, IconSearch, Spinner, inputClass } from '../ui';
 
 interface Props {
   onSelect: (location: SelectedLocation) => void;
+  /** Eingabefeld sofort fokussieren (nicht auf dem Startbildschirm – die Handytastatur würde alles verdecken) */
+  autoFocus?: boolean;
 }
 
-export function PlaceSearch({ onSelect }: Props) {
+export function PlaceSearch({ onSelect, autoFocus = true }: Props) {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => inputRef.current?.focus(), []);
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   // Vorschläge beim Tippen – kurz warten, damit nicht jeder Buchstabe eine Anfrage auslöst
   useEffect(() => {

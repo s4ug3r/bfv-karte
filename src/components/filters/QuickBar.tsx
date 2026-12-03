@@ -18,7 +18,6 @@ interface Props {
   onOpenFilters: () => void;
   onSelectPlace: (l: SelectedLocation) => void;
   onUseMyLocation: () => void;
-  onResetLocation: () => void;
   onDismissGeoError: () => void;
 }
 
@@ -80,18 +79,6 @@ export function QuickBar(p: Props) {
               setSearchOpen(false);
             }}
           />
-          {p.location.source !== 'default' && (
-            <button
-              type="button"
-              onClick={() => {
-                p.onResetLocation();
-                setSearchOpen(false);
-              }}
-              className="text-xs font-semibold text-bfv-700 underline hover:text-bfv-900"
-            >
-              Zurück zu Dachau
-            </button>
-          )}
         </div>
       )}
 

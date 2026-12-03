@@ -23,7 +23,7 @@ export interface Filters {
 }
 
 /** Herkunft des gewählten Standorts – relevant für Datenschutzhinweise. */
-export type LocationSource = 'default' | 'search' | 'geolocation';
+export type LocationSource = 'search' | 'geolocation';
 
 export interface SelectedLocation extends LatLng {
   label: string;
