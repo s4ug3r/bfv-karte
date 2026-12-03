@@ -1,47 +1,16 @@
 /**
- * Laden der Google Maps JavaScript API und Geocoding mit lokalem Cache.
+ * Orts- und Adresssuche mit lokalem Cache (30 Tage).
  *
- * Die API wird erst nach ausdrücklicher Zustimmung geladen (siehe ConsentCard), weil
- * dabei Daten (u. a. IP-Adresse) an Google übertragen werden.
+ * Seit Version 3.0 lädt die App Google Maps nicht mehr: Alle Suchen laufen über das
+ * eingebaute Ortsverzeichnis Bayern und OpenStreetMap (Photon/Nominatim) – kostenlos und
+ * ohne Schlüssel. Die Google-Zweige unten greifen nur, falls Google je wieder eingebunden wird.
  */
-import { Loader } from '@googlemaps/js-api-loader';
 import { config } from '../config';
 import type { LatLng } from '../types/match';
 import { readJson, writeJson } from '../utils/storage';
 import { normalizeText } from '../utils/text';
 import { openSearch, townFromClubName, type OsmPlace } from './osm';
 import { getPlaceBias, lookupPlace, placeIndexWithin } from './placeIndex';
-
-let loadPromise: Promise<void> | null = null;
-
-/** Lädt Maps, Marker, Places und Geocoding genau einmal. */
-export function loadGoogleMaps(): Promise<void> {
-  if (!config.googleMapsApiKey) {
-    return Promise.reject(
-      new Error('Es ist kein Google-Maps-API-Key konfiguriert (VITE_GOOGLE_MAPS_API_KEY).'),
-    );
-  }
-  if (!loadPromise) {
-    const loader = new Loader({
-      apiKey: config.googleMapsApiKey,
-      version: 'weekly',
-      language: 'de',
-      region: 'DE',
-    });
-    loadPromise = Promise.all([
-      loader.importLibrary('maps'),
-      loader.importLibrary('marker'),
-      loader.importLibrary('places'),
-      loader.importLibrary('geocoding'),
-    ])
-      .then(() => undefined)
-      .catch((err: unknown) => {
-        loadPromise = null; // erneuten Versuch erlauben
-        throw err instanceof Error ? err : new Error('Google Maps konnte nicht geladen werden.');
-      });
-  }
-  return loadPromise;
-}
 
 export const isGoogleMapsLoaded = () => typeof google !== 'undefined' && !!google.maps?.Geocoder;
 

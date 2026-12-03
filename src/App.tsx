@@ -22,7 +22,6 @@ import { useFavoriteResults } from './hooks/useFavoriteResults';
 import { useWeather } from './hooks/useWeather';
 import { config } from './config';
 import { useGeolocation } from './hooks/useGeolocation';
-import { useGoogleMaps } from './hooks/useGoogleMaps';
 import { useMatches } from './hooks/useMatches';
 import { usePersistentState } from './hooks/usePersistentState';
 import { useAreaDiscovery, useLoadProgress } from './hooks/useAreaDiscovery';
@@ -85,7 +84,6 @@ export default function App() {
     config.defaultLocation,
     sanitizeLocation,
   );
-  const [googleConsent, setGoogleConsent] = usePersistentState<boolean>('bfv.consent.googleMaps', false, (v) => v === true);
   const [favTipDismissed, setFavTipDismissed] = usePersistentState<boolean>('bfv.favTip.dismissed', false, (v) => v === true);
   const [view, setView] = useState<ViewMode>('beides');
   // Handy: Liste oder Vollbild-Karte (untere Leiste); Desktop nutzt `view`.
@@ -100,11 +98,10 @@ export default function App() {
 
   const mapRef = useRef<MapViewHandle>(null);
 
-  const maps = useGoogleMaps(googleConsent);
-  const googleReady = maps.status === 'ready';
   const geo = useGeolocation();
   const provider = getMatchProvider(area.index);
-  const result = useMatches(provider, location, filters, googleReady);
+  // Spielorte ohne Koordinaten werden über OpenStreetMap gesucht (immer an, kostenlos)
+  const result = useMatches(provider, location, filters, true);
   const favorites = useFavorites();
   const online = useOnline();
   const now = useNow();
@@ -139,12 +136,12 @@ export default function App() {
   // damit niemand einen Vereins-Link heraussuchen muss
   const autoStarted = useRef(new Set<string>());
   useEffect(() => {
-    if (!needsDiscovery || !googleReady || !online || area.running || area.error) return;
+    if (!needsDiscovery || !online || area.running || area.error) return;
     const key = `${location.lat.toFixed(3)},${location.lng.toFixed(3)},${filters.radiusKm}`;
     if (autoStarted.current.has(key)) return;
     autoStarted.current.add(key);
     void area.start(location, filters.radiusKm);
-  }, [needsDiscovery, googleReady, online, area, location, filters.radiusKm]);
+  }, [needsDiscovery, online, area, location, filters.radiusKm]);
 
   const updateFilters = useCallback(
     (patch: Partial<Filters>) => setStoredFilters((f) => ({ ...f, ...patch })),
@@ -231,12 +228,8 @@ export default function App() {
     ) : (
       <EmptyState
         title="Umgebung noch nicht erkundet"
-        text={
-          googleReady
-            ? 'Tippe oben auf „Umgebung erkunden“. Die App findet dann selbst alle Vereine im Umkreis und zeigt ihre Spiele – ganz ohne Eingabe, und nur einmal nötig.'
-            : 'Aktiviere Google Maps. Danach findet die App selbst alle Vereine im Umkreis und zeigt ihre Spiele – ganz ohne Eingabe.'
-        }
-        suggestions={googleReady || googleConsent ? [] : [{ label: 'Google Maps laden', onClick: () => setGoogleConsent(true) }]}
+        text="Tippe oben auf „Umgebung erkunden“. Die App findet dann selbst alle Vereine im Umkreis und zeigt ihre Spiele – ganz ohne Eingabe, und nur einmal nötig."
+        suggestions={[]}
       />
     );
   } else if (result.emptyRange) {
@@ -271,14 +264,6 @@ export default function App() {
       <ErrorState
         message={result.error instanceof Error ? result.error.message : 'Unbekannter Fehler.'}
         onRetry={() => void result.refetch()}
-      />
-    );
-  } else if (result.matches.length === 0 && result.unresolvedCount > 0 && !googleReady) {
-    results = (
-      <EmptyState
-        title="Spielorte brauchen Google Maps"
-        text={`${result.unresolvedCount} Spiele wurden geladen. Der BFV liefert aber keine Spielstätten – die App sucht den Platz des Heimvereins über Google. Aktiviere dafür Google Maps.`}
-        suggestions={googleConsent ? [] : [{ label: 'Google Maps laden', onClick: () => setGoogleConsent(true) }]}
       />
     );
   } else if (filters.favoritesOnly && shown.length === 0 && result.matches.length > 0) {
@@ -334,14 +319,12 @@ export default function App() {
       index={area.index}
       radiusKm={filters.radiusKm}
       covered={areaCovered}
-      googleReady={googleReady}
       running={area.running}
       progress={area.progress}
       error={area.error}
       onStart={(seed) => void area.start(location, filters.radiusKm, seed)}
       onCancel={area.cancel}
       onReset={area.reset}
-      onEnableGoogle={() => setGoogleConsent(true)}
     />
   );
 
@@ -374,7 +357,6 @@ export default function App() {
               category={filters.category}
               counts={result.counts}
               extraFilterCount={extraFilterCount}
-              googleReady={googleReady}
               locating={geo.locating}
               geoError={geo.error}
               onCategory={(category) => updateFilters({ category })}
@@ -403,7 +385,7 @@ export default function App() {
             {result.unresolvedCount > 0 && !result.isLoading && (
               <p className="mb-3 rounded-xl bg-slate-200/60 px-3 py-2 text-xs text-slate-600">
                 {result.unresolvedCount} {result.unresolvedCount === 1 ? 'Spiel konnte' : 'Spiele konnten'} nicht verortet
-                werden{googleReady ? '' : ' – aktiviere Google Maps, damit Adressen in Koordinaten umgewandelt werden'}.
+                werden.
               </p>
             )}
             {result.error && result.matches.length > 0 && online && (
@@ -416,11 +398,6 @@ export default function App() {
 
             <Footer
               sourceLabel={result.provider.label}
-              googleConsent={googleConsent}
-              onRevokeGoogle={() => {
-                setGoogleConsent(false);
-                window.location.reload(); // entlädt die Google-Skripte vollständig
-              }}
             />
           </div>
         </aside>
@@ -431,35 +408,30 @@ export default function App() {
             fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] top-[calc(3.5rem+env(safe-area-inset-top))] z-20 sm:top-[calc(4rem+env(safe-area-inset-top))]
             lg:static lg:inset-auto lg:z-auto lg:min-h-0`}
         >
-          <div className="relative h-full overflow-hidden">
+          {/* isolate: Leaflet-Ebenen bleiben innerhalb der Karte */}
+          <div className="relative isolate h-full overflow-hidden">
             <MapPanel
               ref={mapRef}
-              status={maps.status}
-              error={maps.error}
               location={location}
               radiusKm={filters.radiusKm}
               matches={shown}
-              onConsent={() => setGoogleConsent(true)}
-              onRetry={maps.retry}
               onOpenDetails={openDetails}
             />
             {/* Handy: kurze Zusammenfassung über der Karte */}
-            {googleReady && (
-              <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-center px-14 lg:hidden">
-                <p className="max-w-full truncate rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-md ring-1 ring-slate-200">
-                  {result.isLoading ? (
-                    'Spiele werden gesucht…'
-                  ) : (
-                    <>
-                      <span className="text-bfv-700">
-                        {shown.length} {shown.length === 1 ? 'Spiel' : 'Spiele'}
-                      </span>{' '}
-                      · {filters.radiusKm} km um {location.label}
-                    </>
-                  )}
-                </p>
-              </div>
-            )}
+            <div className="pointer-events-none absolute inset-x-0 top-3 z-[500] flex justify-center px-14 lg:hidden">
+              <p className="max-w-full truncate rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-md ring-1 ring-slate-200">
+                {result.isLoading ? (
+                  'Spiele werden gesucht…'
+                ) : (
+                  <>
+                    <span className="text-bfv-700">
+                      {shown.length} {shown.length === 1 ? 'Spiel' : 'Spiele'}
+                    </span>{' '}
+                    · {filters.radiusKm} km um {location.label}
+                  </>
+                )}
+              </p>
+            </div>
           </div>
         </section>
       </main>
@@ -535,7 +507,7 @@ export default function App() {
             origin={location}
             now={now}
             weather={weatherFor(detailMatch)}
-            mapAvailable={googleReady}
+            mapAvailable
             favHome={favorites.keys.has(clubKey(detailMatch.homeTeam))}
             favAway={favorites.keys.has(clubKey(detailMatch.awayTeam))}
             onToggleFavorite={favorites.toggle}
@@ -547,7 +519,6 @@ export default function App() {
 
       <GeolocationDialog
         open={geoDialogOpen}
-        googleActive={googleReady}
         onConfirm={() => void handleGeoConfirm()}
         onCancel={() => setGeoDialogOpen(false)}
       />

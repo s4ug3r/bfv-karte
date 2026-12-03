@@ -1,122 +1,56 @@
 /**
- * Standortsuche mit Google Places Autocomplete (PlaceAutocompleteElement, "Places API (New)").
- * Das ältere google.maps.places.Autocomplete ist für neue Google-Cloud-Projekte nicht mehr
- * verfügbar, daher wird das Web-Component-basierte Element verwendet.
+ * Standortsuche über OpenStreetMap (kostenlos, ohne Schlüssel): Vorschläge beim Tippen über
+ * Photon, Enter sucht direkt (eingebautes Ortsverzeichnis Bayern, sonst Photon/Nominatim).
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { searchTownFree } from '../../services/osm';
-import { IconSearch, Spinner, inputClass } from '../ui';
-import { config } from '../../config';
+import { photonSuggest, searchTownFree, type PlaceSuggestion } from '../../services/osm';
 import type { SelectedLocation } from '../../types/filters';
+import { IconPin, IconSearch, Spinner, inputClass } from '../ui';
 
 interface Props {
   onSelect: (location: SelectedLocation) => void;
 }
 
-/** Minimale Typen, da @types/google.maps das neue Element je nach Version unvollständig beschreibt. */
-interface PlaceLike {
-  fetchFields: (opts: { fields: string[] }) => Promise<unknown>;
-  location?: google.maps.LatLng | null;
-  formattedAddress?: string | null;
-  displayName?: string | null;
-}
-
 export function PlaceSearch({ onSelect }: Props) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const onSelectRef = useRef(onSelect);
-  onSelectRef.current = onSelect;
-  const [error, setError] = useState<string | null>(null);
-  /** true, wenn die Google-Vorschläge nicht funktionieren → einfaches Suchfeld über OpenStreetMap */
-  const [fallback, setFallback] = useState(false);
   const [query, setQuery] = useState('');
+  const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => inputRef.current?.focus(), []);
+
+  // Vorschläge beim Tippen – kurz warten, damit nicht jeder Buchstabe eine Anfrage auslöst
   useEffect(() => {
-    if (fallback) return;
-    const host = hostRef.current;
-    const places = google.maps.places as unknown as {
-      PlaceAutocompleteElement?: new (opts: Record<string, unknown>) => HTMLElement;
-    };
-    if (!host || !places.PlaceAutocompleteElement) {
-      setFallback(true);
+    const q = query.trim();
+    if (q.length < 3) {
+      setSuggestions([]);
       return;
     }
-
-    // Google prüft Koordinaten streng: nur { lat, lng } übergeben, keine weiteren Felder
-    // (config.defaultLocation enthält zusätzlich label/source → "unknown property"-Fehler).
-    const { lat, lng } = config.defaultLocation;
-    let element: HTMLElement;
-    try {
-      element = new places.PlaceAutocompleteElement({
-        includedRegionCodes: ['de'],
-        // Ergebnisse rund um Bayern bevorzugen
-        locationBias: { center: { lat, lng }, radius: 50_000 },
-      });
-    } catch (err) {
-      console.warn('[Ortssuche] Mit Ortsbezug fehlgeschlagen, versuche ohne:', err);
+    const controller = new AbortController();
+    const t = window.setTimeout(async () => {
       try {
-        element = new places.PlaceAutocompleteElement({ includedRegionCodes: ['de'] });
-      } catch (err2) {
-        console.error('[Ortssuche] PlaceAutocompleteElement konnte nicht erstellt werden:', err2);
-        setFallback(true);
-        return;
+        setSuggestions(await photonSuggest(q, controller.signal));
+      } catch {
+        /* Vorschläge sind optional – Enter funktioniert trotzdem */
       }
-    }
-    element.setAttribute('placeholder', 'Ort, Adresse oder PLZ suchen');
-    element.setAttribute('aria-label', 'Standort suchen');
-    element.id = 'place-search';
-
-    const handlePlace = async (place: PlaceLike) => {
-      try {
-        await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location'] });
-        if (!place.location) {
-          setError('Für diesen Ort sind keine Koordinaten verfügbar. Bitte wähle einen anderen.');
-          return;
-        }
-        setError(null);
-        onSelectRef.current({
-          lat: place.location.lat(),
-          lng: place.location.lng(),
-          label: place.formattedAddress || place.displayName || 'Ausgewählter Ort',
-          source: 'search',
-        });
-      } catch (err) {
-        console.error('[Ortssuche] Ort konnte nicht geladen werden:', err);
-        setError('Der Ort konnte nicht geladen werden. Bitte versuche es erneut.');
-      }
-    };
-
-    // Aktuelles Ereignis ("gmp-select") und älteres Beta-Ereignis ("gmp-placeselect") unterstützen
-    const onSelectEvent = (e: Event) => {
-      const prediction = (e as Event & { placePrediction?: { toPlace: () => PlaceLike } }).placePrediction;
-      if (prediction) void handlePlace(prediction.toPlace());
-    };
-    const onLegacyEvent = (e: Event) => {
-      const place = (e as Event & { place?: PlaceLike }).place;
-      if (place) void handlePlace(place);
-    };
-    // Google-Vorschläge nicht verfügbar (z. B. Kontingent aufgebraucht) → eigenes Suchfeld
-    const onError = (e: Event) => {
-      console.warn('[Ortssuche] Google-Vorschläge nicht verfügbar, nutze OpenStreetMap:', e);
-      setFallback(true);
-    };
-
-    element.addEventListener('gmp-select', onSelectEvent);
-    element.addEventListener('gmp-placeselect', onLegacyEvent);
-    element.addEventListener('gmp-error', onError);
-    host.replaceChildren(element);
-
+    }, 300);
     return () => {
-      element.removeEventListener('gmp-select', onSelectEvent);
-      element.removeEventListener('gmp-placeselect', onLegacyEvent);
-      element.removeEventListener('gmp-error', onError);
-      element.remove();
+      window.clearTimeout(t);
+      controller.abort();
     };
-  }, [fallback]);
+  }, [query]);
+
+  const choose = (s: PlaceSuggestion) => {
+    onSelect({ lat: s.location.lat, lng: s.location.lng, label: s.detail ? `${s.label}, ${s.detail}` : s.label, source: 'search' });
+    setQuery('');
+    setSuggestions([]);
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (suggestions[0]) return choose(suggestions[0]);
     setSearching(true);
     try {
       const hit = await searchTownFree(query);
@@ -124,7 +58,7 @@ export function PlaceSearch({ onSelect }: Props) {
         setError('Ort nicht gefunden. Versuch es mit dem Ortsnamen oder einer bayerischen Postleitzahl.');
         return;
       }
-      onSelectRef.current({ lat: hit.location.lat, lng: hit.location.lng, label: hit.label, source: 'search' });
+      onSelect({ lat: hit.location.lat, lng: hit.location.lng, label: hit.label, source: 'search' });
     } catch {
       setError('Die Ortssuche ist gerade nicht erreichbar. Bitte später erneut versuchen.');
     } finally {
@@ -132,32 +66,47 @@ export function PlaceSearch({ onSelect }: Props) {
     }
   };
 
-  if (fallback) {
-    return (
-      <form onSubmit={submit}>
-        <div className="relative">
-          <IconSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            id="place-search"
-            className={`${inputClass} pl-9 pr-9`}
-            placeholder="Ort oder PLZ eingeben und Enter drücken"
-            aria-label="Standort suchen"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            enterKeyHint="search"
-            autoComplete="off"
-          />
-          {searching && <Spinner className="absolute right-3 top-1/2 -translate-y-1/2 text-bfv-700" />}
-        </div>
-        {error && <p className="mt-1.5 text-xs text-red-600">{error}</p>}
-      </form>
-    );
-  }
-
   return (
-    <div>
-      <div ref={hostRef} className="min-h-11" />
+    <form onSubmit={submit} role="search">
+      <div className="relative">
+        <IconSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          ref={inputRef}
+          type="search"
+          className={`${inputClass} pl-9 pr-9`}
+          placeholder="Ort, PLZ oder Adresse"
+          aria-label="Standort suchen"
+          aria-autocomplete="list"
+          aria-controls="place-suggestions"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          enterKeyHint="search"
+          autoComplete="off"
+        />
+        {searching && <Spinner className="absolute right-3 top-1/2 -translate-y-1/2 text-bfv-700" />}
+      </div>
+
+      {suggestions.length > 0 && (
+        <ul id="place-suggestions" className="mt-1.5 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200" aria-label="Vorschläge">
+          {suggestions.map((s) => (
+            <li key={`${s.label}|${s.detail}|${s.location.lat}`} className="border-b border-slate-100 last:border-0">
+              <button
+                type="button"
+                onClick={() => choose(s)}
+                className="flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-slate-50"
+              >
+                <IconPin width={16} height={16} className="shrink-0 text-slate-400" />
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-slate-800">{s.label}</span>
+                  {s.detail && <span className="block truncate text-xs text-slate-500">{s.detail}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {error && <p className="mt-1.5 text-xs text-red-600">{error}</p>}
-    </div>
+    </form>
   );
 }

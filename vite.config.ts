@@ -35,7 +35,7 @@ export default defineConfig({
           react: ['react', 'react-dom'],
           query: ['@tanstack/react-query', '@tanstack/react-query-persist-client', '@tanstack/query-sync-storage-persister'],
           bfv: ['bfv-api', 'axios'],
-          maps: ['@googlemaps/js-api-loader', '@googlemaps/markerclusterer'],
+          maps: ['leaflet', 'leaflet.markercluster'],
         },
       },
     },

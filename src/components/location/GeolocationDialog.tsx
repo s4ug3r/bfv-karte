@@ -3,7 +3,6 @@ import { IconLocate } from '../ui';
 
 interface Props {
   open: boolean;
-  googleActive: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -12,7 +11,7 @@ interface Props {
  * Einwilligungsdialog vor der Standortabfrage. Erst nach "Standort verwenden" wird
  * die Browser-Geolocation-API aufgerufen (die dann ggf. noch selbst nachfragt).
  */
-export function GeolocationDialog({ open, googleActive, onConfirm, onCancel }: Props) {
+export function GeolocationDialog({ open, onConfirm, onCancel }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -42,9 +41,6 @@ export function GeolocationDialog({ open, googleActive, onConfirm, onCancel }: P
         <ul className="mt-3 space-y-2 text-sm text-slate-600">
           <li>• Dein Standort wird nur in diesem Browser genutzt, um Entfernungen zu berechnen.</li>
           <li>• Er wird nur in diesem Browser gespeichert, damit er beim nächsten Besuch wieder da ist, und nicht an den BFV übermittelt.</li>
-          {googleActive && (
-            <li>• Die Karte wird auf deinen Standort zentriert; dabei erhält Google den Kartenausschnitt.</li>
-          )}
           <li>• Du kannst jederzeit stattdessen einen Ort eingeben.</li>
         </ul>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

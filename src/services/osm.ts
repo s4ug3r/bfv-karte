@@ -135,6 +135,35 @@ export function photonSearch(query: string): Promise<OsmPlace | null> {
   });
 }
 
+export interface PlaceSuggestion {
+  label: string;
+  detail?: string;
+  location: LatLng;
+}
+
+/** Vorschläge beim Tippen (Photon, nur Bayern). */
+export function photonSuggest(query: string, signal?: AbortSignal): Promise<PlaceSuggestion[]> {
+  return withPhotonSlot(async () => {
+    const params = new URLSearchParams({ q: query, limit: '6', lang: 'de', bbox: BAVARIA_BBOX });
+    const res = await fetch(`${PHOTON}?${params}`, { headers: { Accept: 'application/json' }, signal });
+    if (!res.ok) throw new Error(`Photon: HTTP ${res.status}`);
+    const json = (await res.json()) as { features?: PhotonFeature[] };
+    const seen = new Set<string>();
+    const out: PlaceSuggestion[] = [];
+    for (const f of json.features ?? []) {
+      const c = f.geometry?.coordinates;
+      const p = f.properties ?? {};
+      if (!c || !p.name || (p.countrycode && p.countrycode !== 'DE')) continue;
+      const detail = [p.postcode, p.city && p.city !== p.name ? p.city : ''].filter(Boolean).join(' ');
+      const key = `${p.name}|${detail}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ label: p.name, detail: detail || undefined, location: { lat: c[1], lng: c[0] } });
+    }
+    return out;
+  });
+}
+
 // ─── Kombiniert, mit Ortscache ─────────────────────────────────────────────
 
 const townCache = new Map<string, Promise<OsmPlace | null>>();

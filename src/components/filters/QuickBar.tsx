@@ -12,7 +12,6 @@ interface Props {
   counts: Record<CategoryFilter, number>;
   /** Zahl aktiver Zusatzfilter (Liga, Suche, Meine Vereine) für das Abzeichen */
   extraFilterCount: number;
-  googleReady: boolean;
   locating: boolean;
   geoError: string | null;
   onCategory: (c: CategoryFilter) => void;
@@ -75,18 +74,12 @@ export function QuickBar(p: Props) {
 
       {searchOpen && (
         <div id="place-search" className="space-y-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
-          {p.googleReady ? (
-            <PlaceSearch
-              onSelect={(l) => {
-                p.onSelectPlace(l);
-                setSearchOpen(false);
-              }}
-            />
-          ) : (
-            <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-sm text-slate-500">
-              Die Ortssuche nutzt Google. Aktiviere Google Maps (z. B. auf der Karte), um nach Orten zu suchen.
-            </p>
-          )}
+          <PlaceSearch
+            onSelect={(l) => {
+              p.onSelectPlace(l);
+              setSearchOpen(false);
+            }}
+          />
           {p.location.source !== 'default' && (
             <button
               type="button"

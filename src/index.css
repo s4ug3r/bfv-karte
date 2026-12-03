@@ -29,26 +29,52 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Google PlaceAutocompleteElement an unser Eingabefeld-Design anpassen */
-gmp-place-autocomplete {
-  width: 100%;
-  color-scheme: light;
-  border-radius: 0.75rem;
+/* ─── Karte (Leaflet / OpenStreetMap) ─────────────────────────────────────── */
+.leaflet-container {
+  font-family: var(--font-sans);
 }
-
-/* InfoWindow etwas luftiger und mit unserer Schrift */
-.gm-style .gm-style-iw-c {
-  border-radius: 14px !important;
-  padding: 0 !important;
+/* Marker ohne den weißen Standard-Kasten von Leaflet */
+.bfv-pin {
+  background: none;
+  border: none;
+  filter: drop-shadow(0 2px 2px rgb(8 33 74 / 0.35));
 }
-.gm-style .gm-style-iw-d {
-  overflow: auto !important;
+/* Gruppen-Kreise: dunkelblau mit Anzahl */
+.bfv-cluster {
+  background: none;
+  border: none;
 }
-.gm-style-iw-chr {
-  position: absolute;
-  right: 0;
-  top: 0;
-  z-index: 1;
+.bfv-cluster div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgb(16 63 127 / 0.92);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.7), 0 4px 10px rgb(8 33 74 / 0.3);
+}
+/* Popup luftiger, mit unserer Schrift */
+.bfv-popup .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  padding: 0;
+  box-shadow: 0 10px 30px rgb(8 33 74 / 0.25);
+}
+.bfv-popup .leaflet-popup-content {
+  margin: 0;
+  width: auto !important;
+}
+.bfv-popup a.leaflet-popup-close-button {
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  font-size: 22px;
+}
+.leaflet-control-zoom a {
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
 }
 
 /* Pulsierender Punkt für den eigenen Standort */

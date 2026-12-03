@@ -15,7 +15,7 @@
  */
 import type { LatLng } from '../../types/match';
 import { haversineKm } from '../../utils/distance';
-import { clearLastGoogleError, findPlace, findTownCoarse, getLastGoogleError, isUsingOsmFallback } from '../googleMaps';
+import { clearLastGoogleError, findPlace, findTownCoarse, getLastGoogleError, isGoogleMapsLoaded, isUsingOsmFallback } from '../googleMaps';
 import { loadPlaceIndex, setPlaceBias } from '../placeIndex';
 import { clubNameFromTeam } from '../providers/bfvWidgetProvider';
 import type { AreaClub, AreaIndex, DiscoveryStats } from './areaIndex';
@@ -450,7 +450,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
   stats.locateRequests = timing.locate.n;
   // Fehler nur melden, wenn die Verortung wirklich gescheitert ist (nicht, wenn OSM eingesprungen ist)
   stats.googleError = opts.deps?.locate || stats.clubsLocated > 0 ? null : getLastGoogleError();
-  stats.locator = opts.deps?.locate ? undefined : isUsingOsmFallback() ? 'OpenStreetMap' : 'Google';
+  stats.locator = opts.deps?.locate ? undefined : isGoogleMapsLoaded() && !isUsingOsmFallback() ? 'Google' : 'OpenStreetMap';
   index.lastRun = stats;
   console.info('[Erkundung] Ergebnis', stats);
 

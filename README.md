@@ -1,8 +1,10 @@
 # BFV Spiele in der Nähe
 
-Responsive Web-App, die Fußballspiele des Bayerischen Fußball-Verbands (BFV) auf einer interaktiven Google-Maps-Karte und in einer Liste anzeigt – gefiltert nach Umkreis, Zeitraum, Herren/Frauen/Jugend, Altersklasse/Liga und Freitext.
+Responsive Web-App, die Fußballspiele des Bayerischen Fußball-Verbands (BFV) auf einer interaktiven OpenStreetMap-Karte und in einer Liste anzeigt – gefiltert nach Umkreis, Zeitraum, Herren/Frauen/Jugend, Altersklasse/Liga und Freitext.
 
-**Stack:** React 18 · TypeScript · Tailwind CSS 4 · Vite · TanStack React Query · Google Maps JavaScript API (Advanced Markers, Places, Geocoding) · MarkerClusterer
+**Stack:** React 18 · TypeScript · Tailwind CSS 4 · Vite · TanStack React Query · Leaflet + OpenStreetMap · Leaflet.markercluster · Photon/Nominatim (Ortssuche)
+
+> **Ohne Google, ohne Kosten:** Karte, Ortssuche und das Verorten der Vereine laufen komplett über OpenStreetMap. Es wird kein API-Schlüssel und kein Rechnungskonto benötigt.
 
 > **Datenquelle:** Echte Spiele kommen über die Bibliothek [`bfv-api`](https://github.com/SebastianSiedler/bfv-api-js) (v1.4.0) von der BFV-Widget-Schnittstelle. Sie ist **inoffiziell** und kennt keine Umkreissuche – deshalb **erkundet die App die Umgebung einmalig selbst** (Vereine finden, verorten, Mannschaften sammeln). Danach genügen Standort und Radius, um alle Spiele in der Nähe zu sehen. Details unter [BFV-Datenquelle](#bfv-datenquelle).
 
@@ -12,7 +14,7 @@ Responsive Web-App, die Fußballspiele des Bayerischen Fußball-Verbands (BFV) a
 
 ```bash
 npm install
-cp .env.example .env        # API-Key eintragen (siehe unten)
+cp .env.example .env        # optional, alles hat sinnvolle Standardwerte
 npm run dev                 # http://localhost:5173
 ```
 
@@ -27,7 +29,7 @@ Weitere Befehle:
 | `npm test` | Unit-Tests (Entfernung, Zeitzonen, Klassifizierung, Duplikate, Normalisierung, BFV-Links/-Spiele, Umgebungserkundung) |
 | `npm run typecheck` | Nur TypeScript prüfen |
 
-Beim ersten Start: Google Maps aktivieren – die App erkundet die Umgebung dann automatisch und zeigt danach alle Spiele im Umkreis. Ein Vereins-Link ist nicht nötig; optional beschleunigt der bfv.de-Link eines Vereins aus der Nähe die erste Erkundung.
+Beim ersten Start erkundet die App die Umgebung automatisch und zeigt danach alle Spiele im Umkreis. Ein Vereins-Link ist nicht nötig; optional beschleunigt der bfv.de-Link eines Vereins aus der Nähe die erste Erkundung.
 
 ---
 
@@ -39,37 +41,23 @@ Die App ist eine reine Web-Anwendung: `npm run build` erzeugt den Ordner `dist/`
 1. Lokal `npm install` und `npm run build` ausführen.
 2. Auf [app.netlify.com/drop](https://app.netlify.com/drop) den Ordner `dist/` ins Browserfenster ziehen.
 3. Fertig – die Datei `dist/_redirects` (aus `public/_redirects`) richtet den Proxy automatisch ein.
-4. Die neue Adresse (z. B. `https://bfv-spiele.netlify.app/*`) beim Google-API-Key als erlaubten Referrer eintragen.
 
-Hinweis: Umgebungsvariablen (`.env`) werden beim Build eingebacken – also vor `npm run build` den Google-Key in `.env` eintragen.
+Hinweis: Umgebungsvariablen (`.env`) werden beim Build eingebacken – also vor `npm run build` eintragen.
 
-**Netlify mit Git** (automatisches Deployment): Repository verbinden; `netlify.toml` ist vorhanden. Den API-Key unter *Site settings → Environment variables* als `VITE_GOOGLE_MAPS_API_KEY` hinterlegen.
+**Netlify mit Git** (automatisches Deployment): Repository verbinden; `netlify.toml` ist vorhanden.
 
-**Vercel:** Repository importieren, Framework „Vite“; `vercel.json` enthält Proxy und SPA-Weiterleitung. API-Key als Environment Variable setzen.
+**Vercel:** Repository importieren, Framework „Vite“; `vercel.json` enthält Proxy und SPA-Weiterleitung. Keine Umgebungsvariablen nötig.
 
 **Andere Hoster** (Apache, nginx, GitHub Pages …): `/bfv-api/*` muss auf `https://widget-prod.bfv.de/api/service/widget/v1/*` und `/bfv-web/*` auf `https://www.bfv.de/*` weitergeleitet werden. GitHub Pages kann das nicht – dort bräuchtest du einen kleinen externen Proxy und setzt `VITE_BFV_PROXY_URL` auf dessen Adresse.
 
 ---
 
-## Google-Maps-API-Key einrichten
+## Karte & Ortssuche (OpenStreetMap)
 
-1. In der [Google Cloud Console](https://console.cloud.google.com/) ein Projekt anlegen und ein **Rechnungskonto** verknüpfen (Google verlangt das auch für das Gratiskontingent).
-2. Unter *APIs & Dienste → Bibliothek* aktivieren:
-   - **Maps JavaScript API**
-   - **Places API (New)** – für die Ortssuche (`PlaceAutocompleteElement`; das alte `places.Autocomplete` steht neuen Projekten nicht mehr zur Verfügung)
-   - **Geocoding API** – für Spielstätten ohne Koordinaten (Places API (New) wird zusätzlich für die Suche nach dem Platz des Heimvereins genutzt)
-3. Unter *APIs & Dienste → Anmeldedaten* einen API-Key erstellen und **einschränken**:
-   - *Anwendungseinschränkung:* HTTP-Referrer, z. B. `http://localhost:5173/*` und `https://deine-domain.de/*`
-   - *API-Einschränkung:* nur die drei APIs oben
-4. **Map-ID** für Advanced Markers anlegen: *Google Maps Platform → Kartenverwaltung → Map-ID erstellen* (Typ JavaScript, Vektor). Ohne eigene ID nutzt die App `DEMO_MAP_ID`, die nur für Entwicklung gedacht ist.
-5. In `.env` eintragen:
-
-```dotenv
-VITE_GOOGLE_MAPS_API_KEY=AIza...
-VITE_GOOGLE_MAPS_MAP_ID=abc123def456
-```
-
-> Der Key ist im ausgelieferten JavaScript sichtbar – das ist bei der Maps-JS-API normal. Schutz erfolgt über die Referrer- und API-Einschränkung sowie Budget-Warnungen in der Cloud Console.
+- **Karte:** [Leaflet](https://leafletjs.com/) mit den Standard-Kacheln von `tile.openstreetmap.org`. Die Namensnennung „© OpenStreetMap“ ist Pflicht und steht unten rechts in der Karte. Die freien OSM-Kacheln sind für überschaubaren Verkehr gedacht ([Nutzungsrichtlinie](https://operations.osmfoundation.org/policies/tiles/)); bei sehr vielen Nutzern einen Kachel-Anbieter eintragen (`TILE_URL` in `src/components/map/MapView.tsx`).
+- **Ortssuche:** Vorschläge beim Tippen über [Photon](https://photon.komoot.io/), Enter sucht zuerst im eingebauten Ortsverzeichnis Bayern, sonst Photon/Nominatim.
+- **Vereinsorte:** Ortsname aus dem Vereinsnamen → eingebautes Ortsverzeichnis (sofort, ohne Anfrage), sonst Photon/Nominatim. Ergebnisse werden 30 Tage im Browser gespeichert.
+- **Route:** „Route öffnen“ startet die Navigation in Google Maps bzw. der Karten-App des Handys – das ist ein normaler Link und verursacht keine Kosten.
 
 ---
 
@@ -77,8 +65,6 @@ VITE_GOOGLE_MAPS_MAP_ID=abc123def456
 
 | Variable | Bedeutung | Standard |
 |---|---|---|
-| `VITE_GOOGLE_MAPS_API_KEY` | Google-API-Key | – |
-| `VITE_GOOGLE_MAPS_MAP_ID` | Map-ID für Advanced Markers | `DEMO_MAP_ID` |
 | `VITE_BFV_DATA_PROVIDER` | `bfv` \| `rest` \| `static` | `rest`, falls Base-URL gesetzt, sonst `bfv` |
 | `VITE_BFV_PROXY_URL` | Pfad/URL des Proxys zur BFV-Widget-Schnittstelle | `/bfv-api` |
 | `VITE_BFV_WEB_PROXY_URL` | Pfad/URL des Proxys zu www.bfv.de (Vereinsseiten) | `/bfv-web` |
@@ -93,14 +79,14 @@ VITE_GOOGLE_MAPS_MAP_ID=abc123def456
 
 ## Funktionen
 
-- **Standort:** Google-Ortssuche (auf Deutschland beschränkt, Bayern bevorzugt), „Meinen Standort verwenden“ (Browser-Geolocation nach Einwilligungsdialog), Standard **Dachau**.
+- **Standort:** Ortssuche über OpenStreetMap mit Vorschlägen beim Tippen (Bayern), „Meinen Standort verwenden“ (Browser-Geolocation nach Einwilligungsdialog), Standard **Dachau**.
 - **Umkreis:** 5 / 10 / 20 / 30 / 50 / 100 km – als Kreis auf der Karte dargestellt.
 - **Übersichtliche Bedienung:** Oben nur Standort (antippen öffnet die Ortssuche) und Kategorie-Chips; alle weiteren Filter und die Umgebungserkundung liegen in einem eigenen Bereich („Filter“), der am Handy von unten und am Desktop von rechts hereinfährt. Die Erkundung erscheint in der Liste nur, wenn etwas zu tun ist.
 - **Spieldetails:** Ein Tipp auf ein Spiel (oder „Details“ auf der Karte) öffnet Route, Karte, Kalender, Teilen, bfv.de sowie – bei BFV-Daten – die Ligatabelle (beide Teams hervorgehoben), die Form der letzten 5 Spiele (S/U/N) und die nächsten Spiele beider Mannschaften.
 - **Wetter zum Anpfiff:** Über Open-Meteo (kostenlos, ohne Schlüssel); gesendet werden nur die auf ~10 km gerundeten Koordinaten der Spielorte. Abschaltbar mit `VITE_WEATHER=false`.
 - **Meine Vereine:** Stern neben einem Verein merkt ihn (alle Mannschaften, nur in diesem Browser). Oben erscheinen die nächsten Spiele und die Ergebnisse der letzten 8 Tage der gemerkten Vereine; der Schalter „Nur diese zeigen“ filtert Liste und Karte.
 - **Als Nächstes:** Die drei Spiele, die als Nächstes anfangen – laufende Spiele sind mit „läuft“ markiert und bleiben bis ca. 110 Minuten nach Anpfiff sichtbar.
-- **Offline-Modus:** Ein Service Worker (`public/sw.js`) speichert die App-Dateien; ohne Netz startet die App mit den zuletzt geladenen Spielen und einem Hinweisbalken. BFV- und Google-Anfragen laufen nie über diesen Speicher.
+- **Offline-Modus:** Ein Service Worker (`public/sw.js`) speichert die App-Dateien; ohne Netz startet die App mit den zuletzt geladenen Spielen und einem Hinweisbalken. BFV-Anfragen und Kartenbilder laufen nie über diesen Speicher.
 - **Spiel teilen & Kalender:** Jedes Spiel lässt sich per Teilen-Menü (WhatsApp, Signal …) verschicken oder als Termin (.ics) in den Kalender übernehmen.
 - **Als App installierbar:** Web-App-Manifest und Icons – am Handy über „Zum Home-Bildschirm“ wie eine App nutzbar.
 - **Filter:** Alle / Herren / Frauen / Jugend (mit Trefferzählern; Juniorinnen zählen zur Jugend), Zeitraum (Heute, Dieses Wochenende, 7/14/30 Tage, eigener Zeitraum), Altersklasse U7–U19 bzw. Ligastufe (Bayernliga … B-Klasse), Freitext für Verein, Liga oder Ort.
@@ -136,9 +122,9 @@ Ein Formatwechsel des Caches wird über `cacheVersion` in `src/config.ts` erzwun
 
 ## Datenschutz
 
-- **Google Maps wird erst nach Klick auf „Google Maps laden“ eingebunden** (Zwei-Klick-Lösung), da dabei u. a. die IP-Adresse an Google übertragen wird. Die Einwilligung wird lokal gespeichert und kann in der Fußzeile widerrufen werden. Ohne Einwilligung funktioniert die Liste weiterhin.
+- **Keine Google-Dienste.** Die Karte lädt Kartenbilder von den Servern der OpenStreetMap Foundation; dabei wird – wie bei jedem Seitenaufruf – die IP-Adresse übertragen. Ortssuche über Photon (komoot) bzw. Nominatim, Wetter über Open-Meteo (nur Spielort-Koordinaten). Die Fußzeile weist darauf hin.
 - **Standort** wird nur nach ausdrücklicher Zustimmung im eigenen Dialog und anschließend über die Browserabfrage ermittelt, nur im Browser verarbeitet und nicht gespeichert. Bei Quellen mit Flächenabfrage wird der auf ~1 km gerundete Mittelpunkt an das eigene Backend gesendet.
-- Für den Produktivbetrieb gehören die Google-Dienste in die Datenschutzerklärung; prüfe die Anforderungen (DSGVO/TTDSG) mit deinem Datenschutzbeauftragten.
+- Für den Produktivbetrieb gehören diese Dienste (OpenStreetMap, Photon/Nominatim, Open-Meteo) in die Datenschutzerklärung; prüfe die Anforderungen (DSGVO/TTDSG) mit deinem Datenschutzbeauftragten.
 
 ---
 
@@ -156,19 +142,19 @@ Die Widget-Schnittstelle beantwortet nur „Welche Spiele hat Mannschaft X?“ �
 Startpunkt (ein Verein/eine Mannschaft/eine Liga aus der Nähe)
   → Verein: alle Mannschaften (bfv.de-Vereinsseite /vereine/verein/{clubId})
   → jede Mannschaft: Spielplan (bfv-api listMatches)
-  → Gegner-Vereine → offizieller Name (getClubInformationById) → verorten (Google Places)
+  → Gegner-Vereine → offizieller Name (getClubInformationById) → verorten (Ortsverzeichnis Bayern bzw. Photon/Nominatim)
        liegt im Umkreis (+3 km Rand)? → ebenfalls erkunden
        liegt außerhalb?               → merken, nicht weiter verfolgen
 ```
 
 Weil Ligen regional organisiert sind, erreicht diese Breitensuche praktisch alle Vereine im Umkreis – inklusive aller Jugendteams (über die Vereinsseite). Nur ganz isolierte Vereine ohne Spiele gegen Nachbarn würden fehlen.
 
-- **Kein Startpunkt nötig:** Kennt die App in der Gegend noch keinen Verein, „wandert“ sie von einem bekannten oder eingebauten Verein (`VITE_BFV_SEED`) über die Spielpläne dorthin: Sie erkundet immer den Gegner-Verein, der dem gewählten Standort am nächsten liegt. Auf dieser Wanderung werden Vereine nur grob über den Ortsnamen im kostenlosen Ortsverzeichnis verortet; Google wird erst in Zielnähe gefragt. Optional kann man einen Vereins-Link angeben – das geht schneller.
+- **Kein Startpunkt nötig:** Kennt die App in der Gegend noch keinen Verein, „wandert“ sie von einem bekannten oder eingebauten Verein (`VITE_BFV_SEED`) über die Spielpläne dorthin: Sie erkundet immer den Gegner-Verein, der dem gewählten Standort am nächsten liegt. Auf dieser Wanderung werden Vereine nur grob über den Ortsnamen im kostenlosen Ortsverzeichnis verortet; genauer gesucht wird erst in Zielnähe. Optional kann man einen Vereins-Link angeben – das geht schneller.
 - **Dauer:** abhängig vom Radius, grob 1 Min. bei 10–20 km, mehrere Minuten bei 50 km (Fortschrittsanzeige, abbrechbar; Zwischenstände werden gespeichert). Sicherheitsgrenze: 800 Vereine.
 - **Gespeichert** im Browser (`localStorage`, Schlüssel `bfv.area.v1`) für **30 Tage**; danach wird neu erkundet, weil sich Mannschafts-IDs zur Saison ändern können.
 - **Danach:** Bei jeder Suche lädt die App die Spielpläne aller Mannschaften der Vereine im gewählten Radius (max. 3 parallel, 60 Minuten Cache – der BFV-Server soll nicht unnötig belastet werden). Ein kleinerer Radius bedeutet weniger Anfragen.
 - **Spielort:** Die Schnittstelle liefert keine Spielstätten. Spielort = verorteter Platz des Heimvereins, markiert als „über den Heimverein ermittelt – ohne Gewähr“ (Ausweichplätze oder Spielgemeinschaften können abweichen).
-- **Google-Kosten:** Die Erkundung sucht jeden Verein einmal per Places-Textsuche (gecacht 30 Tage). Bei 20 km sind das grob 150–300 Suchen. Behalte das Kontingent in der Google Cloud Console im Blick.
+- **Kosten:** keine – alle Ortsdienste sind kostenlos. Die Erkundung schont Photon/Nominatim, weil die meisten Vereine schon über das eingebaute Ortsverzeichnis gefunden werden (Ergebnisse 30 Tage gespeichert).
 
 Genutzte Endpunkte:
 
@@ -246,7 +232,7 @@ Der Normalisierer (`services/providers/normalize.ts`) ist tolerant:
 - **Anstoß:** ISO mit Offset, ISO ohne Offset (= Berliner Zeit) oder `datum` + `uhrzeit` (`07.11.2026` + `15:00 Uhr`).
 - **Deutsche Feldnamen** werden verstanden: `heim`, `gast`, `liga`, `spielstaette`, `strasse`, `plz`, `ort`, …
 - **Kategorie/Altersklasse** fehlen? → heuristische Einordnung aus Liga/Teamnamen (`U15`, `C-Junioren`, `Kreisliga`, `Reserve`, …). Frauen- und Freundschaftsspiele landen als „unklar“ (grau).
-- **Koordinaten** fehlen? → Google Geocoding (gecacht, max. 4 parallele Anfragen).
+- **Koordinaten** fehlen? → Photon/Nominatim (gecacht, wenige parallele Anfragen).
 - **Links** werden nur als `http(s)` übernommen.
 
 ### Beispiel-Backend
@@ -280,10 +266,10 @@ src/
 │   ├── results/                Liste, Karte je Spiel, Trefferzeile, Lade-/Fehler-/Leerzustände
 │   ├── area/AreaPanel          Umgebungserkundung: Startpunkt, Fortschritt, Status
 │   └── ui.tsx                  Icons, Segmented Control, Button-Stile
-├── hooks/                      useMatches, useAreaDiscovery, useGoogleMaps, useGeolocation, usePersistentState
+├── hooks/                      useMatches, useAreaDiscovery, useGeolocation, useWeather, usePersistentState
 ├── services/
 │   ├── bfv/                    bfv-api-Client (über Proxy), Umgebungserkundung (discovery), Verzeichnis (areaIndex)
-│   ├── googleMaps.ts           API-Loader, Geocoding + Places-Textsuche mit Cache
+│   ├── googleMaps.ts           Orts- und Adresssuche mit 30-Tage-Cache (nutzt OpenStreetMap; Google nur, falls je wieder eingebunden)
 │   ├── matchService.ts         Pipeline: Laden → Geocoding → Radius/Zeit → Duplikate → Filter
 │   └── providers/              Data-Provider (bfv, rest, static) + Normalisierung
 ├── types/                      Match, Filter, Provider-Interface

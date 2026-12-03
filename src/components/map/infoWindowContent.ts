@@ -64,7 +64,7 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
     actions.append(details);
   }
   actions.append(
-    el('a', 'inline-flex items-center gap-1.5 rounded-lg bg-bfv-700 px-3 py-2 text-xs font-semibold text-white no-underline hover:bg-bfv-800', 'Route öffnen', {
+    el('a', 'inline-flex items-center gap-1.5 rounded-lg bg-bfv-700 px-3 py-2 text-xs font-semibold text-white! no-underline hover:bg-bfv-800', 'Route öffnen', {
       href: buildRouteUrl(match.venue.location, origin),
       target: '_blank',
       rel: 'noopener noreferrer',
@@ -72,7 +72,7 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
   );
   if (match.detailUrl) {
     actions.append(
-      el('a', 'inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 no-underline hover:bg-slate-50', 'Spiel bei BFV.de', {
+      el('a', 'inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700! no-underline hover:bg-slate-50', 'Spiel bei BFV.de', {
         href: match.detailUrl,
         target: '_blank',
         rel: 'noopener noreferrer',

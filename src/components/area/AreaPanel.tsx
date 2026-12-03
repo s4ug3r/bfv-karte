@@ -7,20 +7,18 @@ import { usePersistentState } from '../../hooks/usePersistentState';
 import { estimateMinutes, indexStats, type AreaIndex } from '../../services/bfv/areaIndex';
 import type { DiscoveryProgress } from '../../services/bfv/discovery';
 import { parseSourceInput, type ParsedSourceInput } from '../../services/bfv/sources';
-import { IconAlert, IconSearch, Spinner, buttonHighlight, buttonPrimary, buttonSecondary, inputClass } from '../ui';
+import { IconAlert, IconSearch, Spinner, buttonHighlight, buttonSecondary, inputClass } from '../ui';
 
 interface Props {
   index: AreaIndex;
   radiusKm: number;
   covered: boolean;
-  googleReady: boolean;
   running: boolean;
   progress: DiscoveryProgress | null;
   error: string | null;
   onStart: (seed?: ParsedSourceInput) => void;
   onCancel: () => void;
   onReset: () => void;
-  onEnableGoogle: () => void;
 }
 
 const formatDate = (ts: number) =>
@@ -98,16 +96,6 @@ export function AreaPanel(p: Props) {
       {/* Erkundung nötig */}
       {!p.running && !p.covered && (
         <>
-          {!p.googleReady ? (
-            <div className="space-y-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
-              <p>
-                Für die Karte und die Erkundung braucht die App Google Maps.
-              </p>
-              <button type="button" className={buttonPrimary} onClick={p.onEnableGoogle}>
-                Google Maps laden
-              </button>
-            </div>
-          ) : (
             <div className="space-y-2.5 rounded-xl bg-bfv-50 p-3 ring-1 ring-bfv-100">
               <p className="text-sm text-bfv-900">
                 {stats.clubs === 0 ? (
@@ -160,7 +148,6 @@ export function AreaPanel(p: Props) {
                 </form>
               </details>
             </div>
-          )}
         </>
       )}
 

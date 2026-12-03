@@ -22,10 +22,6 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 export const config = {
-  googleMapsApiKey: (env.VITE_GOOGLE_MAPS_API_KEY ?? '').trim(),
-  /** Map-ID für Advanced Markers; DEMO_MAP_ID funktioniert nur für Entwicklung. */
-  googleMapsMapId: (env.VITE_GOOGLE_MAPS_MAP_ID ?? '').trim() || 'DEMO_MAP_ID',
-
   dataProvider: resolveProvider(),
   bfvApiBaseUrl: baseUrl,
   bfvApiAreaQuery: (env.VITE_BFV_API_AREA_QUERY ?? 'true').trim().toLowerCase() !== 'false',
