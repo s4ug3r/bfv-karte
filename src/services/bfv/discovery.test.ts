@@ -121,7 +121,11 @@ describe('discoverArea', () => {
     const index = await discoverArea({
       index: emptyIndex(), center, radiusKm: 20, seed: { id: 'A', kind: 'club' },
       signal: new AbortController().signal, onProgress: () => {},
-      deps: { ...deps, locate: async (q) => (q.startsWith('Verein A') ? null : deps.locate(q)) },
+      deps: {
+        ...deps,
+        locate: async (q) => (q.startsWith('Verein A') ? null : deps.locate(q)),
+        locateCoarse: async (n) => (n.startsWith('Verein A') ? null : deps.locateCoarse(n)),
+      },
     });
     expect(index.clubs.A.locationAssumed).toBe(true);
     expect(clubsInRadius(index, center, 20).length).toBe(4);

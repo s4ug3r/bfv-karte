@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Match } from '../types/match';
-import { classifyCategory, extractAgeClass, matchesClassFilter } from './classify';
+import { classifyCategory, extractAgeClass, isIndoorMatch, matchesClassFilter } from './classify';
 
 describe('classifyCategory', () => {
   it.each([
@@ -35,5 +35,24 @@ describe('matchesClassFilter', () => {
     expect(matchesClassFilter(m, 'league:Kreisliga')).toBe(true);
     expect(matchesClassFilter(m, 'league:Kreisklasse')).toBe(false);
     expect(matchesClassFilter(m, '')).toBe(true);
+  });
+});
+
+describe('isIndoorMatch', () => {
+  const dez = '2026-12-06T13:00:00.000Z';
+  const mai = '2026-05-09T13:00:00.000Z';
+  it('erkennt Halle, Futsal und Hallen-Kreismeisterschaft', () => {
+    expect(isIndoorMatch(mai, 'Hallen-Kreismeisterschaft U13')).toBe(true);
+    expect(isIndoorMatch(mai, 'Futsal-Bezirksliga')).toBe(true);
+    expect(isIndoorMatch(mai, 'HKM Herren Vorrunde')).toBe(true);
+  });
+  it('wertet Turniergruppen im Winter als Halle, im Sommer nicht', () => {
+    expect(isIndoorMatch(dez, 'U19 Grp. A_06.12_Waigolshausen')).toBe(true);
+    expect(isIndoorMatch(dez, 'Jugendturnier E-Junioren')).toBe(true);
+    expect(isIndoorMatch(mai, 'Jugendturnier E-Junioren')).toBe(false);
+  });
+  it('lässt normale Ligaspiele aus', () => {
+    expect(isIndoorMatch(dez, 'Kreisliga 1', 'Meisterschaft')).toBe(false);
+    expect(isIndoorMatch(dez, 'U15 Kreisklasse Gruppe 3')).toBe(false);
   });
 });

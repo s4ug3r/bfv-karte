@@ -29,6 +29,7 @@ import {
   IconRoute,
   IconShare,
   IconStar,
+  IndoorBadge,
   Segmented,
   Spinner,
 } from '../ui';
@@ -74,6 +75,7 @@ export function MatchDetails(p: Props) {
               {CATEGORY_LABEL[m.category]}
               {m.ageClass ? ` ${m.ageClass}` : ''}
             </span>
+            {m.indoor && <IndoorBadge />}
             {m.competition && <span className="font-medium text-slate-600">{m.competition}</span>}
           </div>
 
@@ -89,8 +91,13 @@ export function MatchDetails(p: Props) {
               <p className="font-semibold text-slate-900">{m.venue.name}</p>
               {address && <p>{address}</p>}
               <p className="text-xs text-slate-500">{formatDistance(m.distanceKm)} Luftlinie</p>
-              {m.venue.approximate && (
-                <p className="mt-1 text-xs text-amber-700">Platz des Heimvereins – ohne Gewähr</p>
+              {m.indoor ? (
+                <p className="mt-1 text-xs text-amber-700">
+                  Hallenspiel: Gespielt wird in einer Halle – die genaue Halle steht auf bfv.de. Angezeigt ist der Ort
+                  des Heimvereins.
+                </p>
+              ) : (
+                m.venue.approximate && <p className="mt-1 text-xs text-amber-700">Platz des Heimvereins – ohne Gewähr</p>
               )}
             </div>
           </div>

@@ -134,10 +134,11 @@ const categoryMatches = (m: Match, c: CategoryFilter) => c === 'alle' || m.categ
 /** Nutzerfilter anwenden und nach Anstoß (dann Entfernung) sortieren. */
 export function applyUserFilters(
   matches: MatchWithDistance[],
-  filters: Pick<Filters, 'category' | 'classFilter' | 'search'>,
+  filters: Pick<Filters, 'category' | 'classFilter' | 'search'> & Partial<Pick<Filters, 'venueType'>>,
 ): MatchWithDistance[] {
   return matches
     .filter((m) => categoryMatches(m, filters.category))
+    .filter((m) => !filters.venueType || filters.venueType === 'alle' || (filters.venueType === 'halle') === !!m.indoor)
     .filter((m) => matchesClassFilter(m, filters.classFilter))
     .filter((m) =>
       matchesSearch(filters.search, [

@@ -4,7 +4,7 @@
  * Tabellen ohne Umbau eingelesen werden können.
  */
 import type { LatLng, Match, MatchCategory, Venue } from '../../types/match';
-import { classifyCategory, extractAgeClass } from '../../utils/classify';
+import { classifyCategory, extractAgeClass, isIndoorMatch } from '../../utils/classify';
 import { parseKickoff } from '../../utils/date';
 import { isValidLatLng } from '../../utils/distance';
 import { safeHttpUrl } from '../../utils/maps';
@@ -116,6 +116,7 @@ export function normalizeMatch(input: unknown): Match | null {
     venue,
     detailUrl: safeHttpUrl(raw.detailUrl ?? raw.url ?? raw.matchUrl ?? raw.link),
     bfv: parseBfvRefs(raw.bfv),
+    indoor: raw.indoor === true || isIndoorMatch(kickoff, competition, str(raw, 'competitionType', 'wettbewerbsart')) || undefined,
   };
 }
 

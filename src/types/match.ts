@@ -44,6 +44,8 @@ export interface Match {
   venue: Venue;
   /** Link zur BFV-Spieldetailseite, falls verfügbar. */
   detailUrl?: string;
+  /** Hallenspiel oder Hallenturnier (Futsal, Hallen-Kreismeisterschaft …) */
+  indoor?: boolean;
   /** BFV-Kennungen (nur bei BFV-Daten) – für Tabelle, Form und Spielplan in der Detailansicht. */
   bfv?: BfvRefs;
 }

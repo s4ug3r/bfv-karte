@@ -20,7 +20,11 @@ export interface Filters {
   classFilter: string;
   /** Nur Spiele der unter "Meine Vereine" gemerkten Vereine. */
   favoritesOnly: boolean;
+  /** Feldspiele, Hallenspiele/-turniere oder beides */
+  venueType: VenueType;
 }
+
+export type VenueType = 'alle' | 'feld' | 'halle';
 
 /** Herkunft des gewählten Standorts – relevant für Datenschutzhinweise. */
 export type LocationSource = 'search' | 'geolocation';

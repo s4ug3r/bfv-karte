@@ -90,12 +90,19 @@ export function useMatches(
   );
 
   const counts = useMemo(() => countByCategory(applyUserFilters(inArea, { ...filters, category: 'alle' })), [inArea, filters]);
+  // Zähler für Feld/Halle (alle übrigen Filter angewendet)
+  const venueCounts = useMemo(() => {
+    const base = applyUserFilters(inArea, { ...filters, venueType: 'alle' });
+    const halle = base.filter((m) => m.indoor).length;
+    return { alle: base.length, feld: base.length - halle, halle };
+  }, [inArea, filters]);
 
   return {
     matches,
     /** Alle Spiele im Umkreis/Zeitraum vor Nutzerfiltern (z. B. für Filteroptionen). */
     inArea,
     counts,
+    venueCounts,
     range,
     emptyRange,
     unresolvedCount: loaded?.unresolvedCount ?? 0,

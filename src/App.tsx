@@ -44,6 +44,7 @@ const DEFAULT_FILTERS: Filters = {
   search: '',
   classFilter: '',
   favoritesOnly: false,
+  venueType: 'alle',
 };
 
 /** Gespeicherte Filter prüfen; Freitextsuche wird bewusst nicht gespeichert. */
@@ -58,6 +59,7 @@ function sanitizeFilters(stored: unknown): Filters {
     radiusKm: RADIUS_OPTIONS.includes(s.radiusKm as never) ? s.radiusKm! : DEFAULT_FILTERS.radiusKm,
     classFilter: typeof s.classFilter === 'string' ? s.classFilter : '',
     favoritesOnly: s.favoritesOnly === true,
+    venueType: s.venueType === 'feld' || s.venueType === 'halle' ? s.venueType : 'alle',
   };
 }
 
@@ -216,11 +218,16 @@ function MainView({
   );
 
   /** Filter außer der Kategorie (die steht als Chips sichtbar über der Liste) */
-  const extraFilterCount = (filters.classFilter ? 1 : 0) + (filters.search.trim() ? 1 : 0) + (filters.favoritesOnly ? 1 : 0);
+  const extraFilterCount =
+    (filters.classFilter ? 1 : 0) +
+    (filters.search.trim() ? 1 : 0) +
+    (filters.favoritesOnly ? 1 : 0) +
+    (filters.venueType !== 'alle' ? 1 : 0);
   const userFilterCount = extraFilterCount + (filters.category !== 'alle' ? 1 : 0);
   const timeLabel = TIME_PRESETS.find((p) => p.value === filters.timePreset)?.label.replace('…', '') ?? '';
 
-  const resetFilters = () => updateFilters({ category: 'alle', classFilter: '', search: '', favoritesOnly: false });
+  const resetFilters = () =>
+    updateFilters({ category: 'alle', classFilter: '', search: '', favoritesOnly: false, venueType: 'alle' });
 
   const highlights = (
     <div className={`mb-5 grid grid-cols-1 items-start gap-3 ${view === 'liste' ? 'lg:grid-cols-2' : ''}`}>
@@ -401,6 +408,7 @@ function MainView({
               <ResultBar
                 count={shown.length}
                 timeLabel={timeLabel}
+                indoorCount={shown.filter((m) => m.indoor).length}
                 loading={result.isLoading}
                 refreshing={result.isFetching && !result.isLoading}
                 view={view}
@@ -493,6 +501,7 @@ function MainView({
             <FilterPanel
               filters={filters}
               counts={result.counts}
+              venueCounts={result.venueCounts}
               extraAgeClasses={extraAgeClasses}
               onChange={updateFilters}
               hideCategory

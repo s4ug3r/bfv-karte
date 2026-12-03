@@ -53,6 +53,21 @@ export const IconX = (p: IconProps) => (
 export const IconStar = ({ filled, ...p }: IconProps & { filled?: boolean }) => (
   <svg {...base(p)} fill={filled ? 'currentColor' : 'none'}><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z" /></svg>
 );
+/** Kleines Abzeichen "Halle" für Hallenspiele/-turniere */
+export function IndoorBadge({ className = '' }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-50 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-indigo-700 ring-1 ring-indigo-200 ${className}`}
+      title="Hallenspiel bzw. Hallenturnier"
+    >
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
+        <path d="M3 21V9l9-6 9 6v12M3 21h18M9 21v-6h6v6" />
+      </svg>
+      Halle
+    </span>
+  );
+}
+
 export const IconCalendar = (p: IconProps) => (
   <svg {...base(p)}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M12 14v4M10 16h4" /></svg>
 );

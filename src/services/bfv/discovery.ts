@@ -17,6 +17,7 @@ import type { LatLng } from '../../types/match';
 import { haversineKm } from '../../utils/distance';
 import { clearLastGoogleError, findPlace, findTownCoarse, getLastGoogleError, isGoogleMapsLoaded, isUsingOsmFallback } from '../googleMaps';
 import { getPlaceIndexKind, loadPlaceIndex, placeIndexWithin, setPlaceBias } from '../placeIndex';
+import { townFromClubName } from '../osm';
 import { clubNameFromTeam } from '../providers/bfvWidgetProvider';
 import type { AreaClub, AreaIndex, DiscoveryStats } from './areaIndex';
 import { AREA_ALGO, clubsInRadius, isFresh } from './areaIndex';
@@ -42,7 +43,9 @@ const MAX_WALK_HOPS = 40;
 /** Vereine, die grob (Ortsname) so nah liegen, werden auf der Wanderung genau verortet. */
 const WALK_PRECISE_MARGIN_KM = 15;
 /** Parallel erkundete Vereine (je Verein zusätzlich 2 parallele Spielplan-Abfragen) – schont den BFV. */
-const CONCURRENCY = 5;
+const CONCURRENCY = 6;
+/** Parallele Spielplan-Abfragen je Verein */
+const TEAM_CONCURRENCY = 4;
 
 export interface DiscoveryProgress {
   /** erkundete Vereine */
@@ -204,7 +207,15 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
         const officialName = await timed('bfv', () => deps.fetchClubName(id, signal));
         if (officialName) c.name = officialName;
       }
-      const place = hasRealName(c) ? await timed('locate', () => locateClub(c.name, near)) : null;
+      // Schnellweg: Ort aus dem Vereinsnamen im Ortsverzeichnis (sofort, ohne Anfrage).
+      // Nur wenn er dort fehlt, wird im Netz gesucht.
+      let place: { location: LatLng; address?: string } | null = null;
+      if (hasRealName(c)) {
+        const coarse = await deps.locateCoarse(c.name, near ?? center);
+        place = coarse
+          ? { location: coarse, address: townFromClubName(c.name) || undefined }
+          : await timed('locate', () => locateClub(c.name, near));
+      }
       c.location = place?.location ?? null;
       c.address = place?.address;
       c.locatedAt = Date.now();
@@ -275,7 +286,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
       const neighbors = new Map<string, string>();
 
       const onPage = new Set(fromPage);
-      await pool([...known.keys()], 3, async (tid) => {
+      await pool([...known.keys()], TEAM_CONCURRENCY, async (tid) => {
         throwIfAborted(signal);
         try {
           const { team, matches } = await timed('bfv', () => deps.fetchTeamMatches(tid, signal));
@@ -296,7 +307,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
       // Gegner ohne Vereins-ID: Verein über die Mannschaft nachschlagen
       const pending = [...teamsWithoutClub];
       teamsWithoutClub.clear();
-      await pool(pending, 3, async ([teamId, teamName]) => {
+      await pool(pending, TEAM_CONCURRENCY, async ([teamId, teamName]) => {
         const found = await timed('bfv', () => deps.fetchClubForTeam(teamId, signal));
         if (!found || found.id === id) return;
         stats.opponentsResolvedViaTeam++;
@@ -333,7 +344,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
     done++;
     stats.clubsExpanded++;
     report();
-    if (done % 5 === 0) opts.onCheckpoint?.(index); // Zwischenstand → Spiele erscheinen schon währenddessen
+    if (done % 3 === 0) opts.onCheckpoint?.(index); // Zwischenstand → Spiele erscheinen schon währenddessen
   };
 
   /**

@@ -5,7 +5,7 @@ import { CATEGORY_COLOR, CATEGORY_LABEL } from '../../utils/classify';
 import { formatTime } from '../../utils/date';
 import { formatDistance } from '../../utils/distance';
 import { clubName } from '../../utils/favorites';
-import { IconStar } from '../ui';
+import { IconStar, IndoorBadge } from '../ui';
 
 interface Props {
   match: MatchWithDistance;
@@ -62,6 +62,7 @@ export const MatchCard = memo(function MatchCard({
             {CATEGORY_LABEL[match.category]}
             {match.ageClass ? ` ${match.ageClass}` : ''}
           </span>
+          {match.indoor && <IndoorBadge />}
           {match.competition && <span className="min-w-0 truncate">{match.competition}</span>}
           <span className="ml-auto shrink-0 font-semibold tabular-nums text-slate-700">{formatDistance(match.distanceKm)}</span>
         </div>

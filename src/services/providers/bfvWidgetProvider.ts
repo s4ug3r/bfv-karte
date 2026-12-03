@@ -11,14 +11,14 @@
 import { config } from '../../config';
 import type { Match, Venue } from '../../types/match';
 import type { MatchDataProvider, MatchQuery } from '../../types/provider';
-import { classifyCategory, extractAgeClass } from '../../utils/classify';
+import { classifyCategory, extractAgeClass, isIndoorMatch } from '../../utils/classify';
 import { parseKickoff } from '../../utils/date';
 import { safeHttpUrl } from '../../utils/maps';
 import { clubsInRadius, type AreaIndex } from '../bfv/areaIndex';
 import { fetchTeamMatchesCached, loadProgressStore, type BfvMatch } from '../bfv/bfvClient';
 
 /** Parallele Anfragen an den BFV – bewusst niedrig. */
-const CONCURRENCY = 3;
+const CONCURRENCY = 6;
 
 async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = new Array(items.length);
@@ -87,6 +87,7 @@ export function mapBfvMatch(
       approximate: true,
     },
     detailUrl: matchUrl(m.matchId),
+    indoor: isIndoorMatch(kickoff, m.competitionName, m.competitionType, m.teamType) || undefined,
     bfv: {
       matchId: m.matchId,
       compoundId: m.compoundId,

@@ -29,6 +29,7 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
   badge.style.backgroundColor = CATEGORY_COLOR[match.category];
   top.append(badge);
   if (match.ageClass) top.append(el('span', 'rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700', match.ageClass));
+  if (match.indoor) top.append(el('span', 'rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200', 'Halle'));
   top.append(el('span', 'ml-auto text-xs font-medium text-slate-500', formatDistance(match.distanceKm)));
   root.append(top);
 

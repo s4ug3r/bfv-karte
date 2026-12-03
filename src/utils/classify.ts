@@ -52,6 +52,22 @@ export function classifyCategory(
   return 'unbekannt';
 }
 
+const INDOOR_RE = /hall|futsal|indoor|\bhkm\b|hallenkreis/i;
+/** Turniergruppen wie "U19 Grp. A_06.12_Waigolshausen" oder "Turnier …" */
+const TOURNAMENT_RE = /turnier|\bgr(?:p|uppe)\.?\s*[a-z0-9]\b.*_\d{1,2}\.\d{1,2}\.?_|_\d{1,2}\.\d{1,2}\.?_/i;
+
+/**
+ * Hallenspiel/-turnier? Eindeutig bei "Halle", "Futsal", "HKM". Turniergruppen ("Grp. A_06.12_Ort",
+ * "Turnier") gelten im Winter (November–Februar) als Halle – dann gibt es kaum Feldturniere.
+ */
+export function isIndoorMatch(kickoffIso: string, ...texts: (string | undefined)[]): boolean {
+  const text = texts.filter(Boolean).join(' ');
+  if (INDOOR_RE.test(text)) return true;
+  if (!TOURNAMENT_RE.test(text)) return false;
+  const month = new Date(kickoffIso).getUTCMonth() + 1;
+  return month >= 11 || month <= 2;
+}
+
 /** Ligastufen für den optionalen Filter (von oben nach unten). */
 export const LEAGUE_LEVELS = [
   'Bayernliga',

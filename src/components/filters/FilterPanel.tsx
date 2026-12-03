@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { RADIUS_OPTIONS, type CategoryFilter, type Filters, type RadiusKm, type TimePreset } from '../../types/filters';
+import { RADIUS_OPTIONS, type CategoryFilter, type Filters, type RadiusKm, type TimePreset, type VenueType } from '../../types/filters';
 import { AGE_CLASSES, LEAGUE_LEVELS } from '../../utils/classify';
 import { addDaysToKey, toBerlinDateKey } from '../../utils/date';
 import { FieldLabel, IconSearch, IconX, Segmented, inputClass } from '../ui';
@@ -7,6 +7,8 @@ import { FieldLabel, IconSearch, IconX, Segmented, inputClass } from '../ui';
 interface Props {
   filters: Filters;
   counts: Record<CategoryFilter, number>;
+  /** Zähler für Alle / Feld / Halle */
+  venueCounts?: Record<VenueType, number>;
   /** Zusätzliche Altersklassen aus den geladenen Daten (z. B. U10). */
   extraAgeClasses: string[];
   onChange: (patch: Partial<Filters>) => void;
@@ -24,7 +26,7 @@ export const TIME_PRESETS: { value: TimePreset; label: string }[] = [
 ];
 
 /** Alle Filter: Umkreis, Kategorie, Zeitraum, Altersklasse/Liga und Freitext. */
-export function FilterPanel({ filters, counts, extraAgeClasses, onChange, hideCategory = false }: Props) {
+export function FilterPanel({ filters, counts, venueCounts, extraAgeClasses, onChange, hideCategory = false }: Props) {
   const id = useId();
   const today = toBerlinDateKey(new Date());
   const ageClasses = [...new Set([...AGE_CLASSES, ...extraAgeClasses])].sort(
@@ -70,6 +72,20 @@ export function FilterPanel({ filters, counts, extraAgeClasses, onChange, hideCa
         />
       </div>
       )}
+
+      <div>
+        <FieldLabel>Spielart</FieldLabel>
+        <Segmented<VenueType>
+          label="Spielart"
+          value={filters.venueType}
+          onChange={(venueType) => onChange({ venueType })}
+          options={[
+            { value: 'alle', label: <>Alle {venueCounts && <Count n={venueCounts.alle} />}</> },
+            { value: 'feld', label: <>Feld {venueCounts && <Count n={venueCounts.feld} />}</> },
+            { value: 'halle', label: <>Halle {venueCounts && <Count n={venueCounts.halle} />}</> },
+          ]}
+        />
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>

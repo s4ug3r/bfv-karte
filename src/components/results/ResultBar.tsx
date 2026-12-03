@@ -6,6 +6,8 @@ interface Props {
   count: number;
   /** z. B. "Nächste 7 Tage" */
   timeLabel: string;
+  /** davon Hallenspiele/-turniere */
+  indoorCount?: number;
   loading: boolean;
   refreshing: boolean;
   view: ViewMode;
@@ -19,7 +21,7 @@ const VIEWS: { value: ViewMode; label: string; Icon: typeof IconMap }[] = [
 ];
 
 /** Trefferzahl und (Desktop) Umschalter Liste/Karte. */
-export function ResultBar({ count, timeLabel, loading, refreshing, view, onViewChange }: Props) {
+export function ResultBar({ count, timeLabel, indoorCount = 0, loading, refreshing, view, onViewChange }: Props) {
   return (
     <div className="flex items-end justify-between gap-3">
       <div aria-live="polite">
@@ -33,7 +35,15 @@ export function ResultBar({ count, timeLabel, loading, refreshing, view, onViewC
               {count} {count === 1 ? 'Spiel' : 'Spiele'}
               {refreshing && <Spinner className="h-3.5 w-3.5 text-slate-400" />}
             </p>
-            <p className="mt-1 text-xs font-medium text-slate-500">{timeLabel}</p>
+            <p className="mt-1 text-xs font-medium text-slate-500">
+              {timeLabel}
+              {indoorCount > 0 && (
+                <span className="text-indigo-700">
+                  {' '}
+                  · {indoorCount === count ? 'alle' : `davon ${indoorCount}`} in der Halle
+                </span>
+              )}
+            </p>
           </>
         )}
       </div>
