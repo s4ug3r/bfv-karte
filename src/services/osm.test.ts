@@ -29,7 +29,8 @@ describe('photonSearch', () => {
     const nearChiemsee = await photonSearch('Lindach', { lat: 47.87, lng: 12.35 });
     expect(nearSchweinfurt?.location).toEqual({ lat: 49.95, lng: 10.3 });
     expect(nearChiemsee?.location).toEqual({ lat: 47.95, lng: 12.45 });
-    // Lage wird an Photon mitgegeben
-    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('lat=50.050');
+    // mehrere Treffer anfordern, bewährte Anfrageform (ohne lat/lon)
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('limit=8');
+    expect(String(fetchMock.mock.calls[0]?.[0])).not.toContain('lat=');
   });
 });

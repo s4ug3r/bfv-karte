@@ -20,6 +20,10 @@ const MIN_INTERVAL_MS = 1100;
 
 let queue: Promise<unknown> = Promise.resolve();
 let lastRequest = 0;
+/** Wartende Nominatim-Anfragen. Nominatim erlaubt nur 1 Anfrage/s – staut es sich, lieber
+ *  einzelne Suchen überspringen, als die Erkundung minutenlang hängen zu lassen. */
+let nominatimPending = 0;
+const NOMINATIM_MAX_PENDING = 8;
 
 export interface OsmPlace {
   location: LatLng;
@@ -38,6 +42,10 @@ function nearest<T extends { location: LatLng }>(hits: T[], near?: LatLng): T | 
 
 /** Eine Nominatim-Suche, global auf max. 1 Anfrage/Sekunde gedrosselt. */
 export function nominatimSearch(query: string, near?: LatLng): Promise<OsmPlace | null> {
+  if (nominatimPending >= NOMINATIM_MAX_PENDING) {
+    return Promise.reject(new Error('OpenStreetMap-Suche ausgelastet'));
+  }
+  nominatimPending++;
   const run = async (): Promise<OsmPlace | null> => {
     const wait = lastRequest + MIN_INTERVAL_MS - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -60,7 +68,7 @@ export function nominatimSearch(query: string, near?: LatLng): Promise<OsmPlace 
       .filter((p) => Number.isFinite(p.location.lat) && Number.isFinite(p.location.lng));
     return nearest(places, near);
   };
-  const result = queue.then(run, run);
+  const result = queue.then(run, run).finally(() => nominatimPending--);
   queue = result.catch(() => undefined);
   return result;
 }
@@ -128,15 +136,12 @@ interface PhotonFeature {
 
 /**
  * Photon-Suche in Bayern. Mit `near` werden mehrere Treffer geholt und der nächste genommen –
- * sonst landet bei gleichnamigen Orten ein beliebiger irgendwo in Bayern.
+ * sonst landet bei gleichnamigen Orten ein beliebiger irgendwo in Bayern. Bewusst ohne Photons
+ * eigene lat/lon-Gewichtung: dieselbe, bewährte Anfrageform wie bisher, die Auswahl passiert hier.
  */
 export function photonSearch(query: string, near?: LatLng): Promise<OsmPlace | null> {
   return withPhotonSlot(async () => {
     const params = new URLSearchParams({ q: query, limit: near ? '8' : '3', lang: 'de', bbox: BAVARIA_BBOX });
-    if (near) {
-      params.set('lat', near.lat.toFixed(3));
-      params.set('lon', near.lng.toFixed(3));
-    }
     const res = await fetch(`${PHOTON}?${params}`, { headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error(`Photon: HTTP ${res.status}`);
     const json = (await res.json()) as { features?: PhotonFeature[] };

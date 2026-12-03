@@ -299,10 +299,19 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
 
     // Nachbarn verorten und vormerken – gleichnamige Orte zugunsten der Gegend dieses Vereins
     const near = c.location ?? walkLoc.get(id) ?? undefined;
+    const total = c.neighbors?.length ?? 0;
+    let located = 0;
     await pool(c.neighbors ?? [], CONCURRENCY, async (nid) => {
-      if (mode === 'walk') return considerForWalk(nid, near);
-      const n = club(nid);
-      await consider(nid, n.name === nid ? '' : n.name, false, near);
+      if (mode === 'walk') await considerForWalk(nid, near);
+      else {
+        const n = club(nid);
+        await consider(nid, n.name === nid ? '' : n.name, false, near);
+      }
+      located++;
+      if (total > 10 && located % 5 === 0) {
+        step = `Verorte Gegner von ${c.name} (${located}/${total})`;
+        report();
+      }
     });
 
     done++;
