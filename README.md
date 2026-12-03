@@ -56,7 +56,8 @@ Hinweis: Umgebungsvariablen (`.env`) werden beim Build eingebacken – also vor 
 
 - **Karte:** [Leaflet](https://leafletjs.com/) mit den Standard-Kacheln von `tile.openstreetmap.org`. Die Namensnennung „© OpenStreetMap“ ist Pflicht und steht unten rechts in der Karte. Die freien OSM-Kacheln sind für überschaubaren Verkehr gedacht ([Nutzungsrichtlinie](https://operations.osmfoundation.org/policies/tiles/)); bei sehr vielen Nutzern einen Kachel-Anbieter eintragen (`TILE_URL` in `src/components/map/MapView.tsx`).
 - **Ortssuche:** Vorschläge beim Tippen über [Photon](https://photon.komoot.io/), Enter sucht zuerst im eingebauten Ortsverzeichnis Bayern, sonst Photon/Nominatim.
-- **Vereinsorte:** Ortsname aus dem Vereinsnamen → eingebautes Ortsverzeichnis (sofort, ohne Anfrage), sonst Photon/Nominatim. Ergebnisse werden 30 Tage im Browser gespeichert.
+- **Vereinsorte:** Ortsname aus dem Vereinsnamen → Ortsverzeichnis Bayern (sofort, ohne Anfrage), sonst Photon/Nominatim. Gleichnamige Orte werden zugunsten des Gegner-Vereins aufgelöst. Ergebnisse werden 30 Tage im Browser gespeichert.
+- **Ortsverzeichnis:** vollständig aus OpenStreetMap (`public/data/orte-bayern.csv`, beim Build über Overpass erzeugt) oder – falls das beim Build scheitert – die fest eingebaute Grundliste aller Städte und Gemeinden (`public/data/orte-bayern-basis.csv`, aus [GeoNames](https://www.geonames.org/), CC BY 4.0). Das vollständige Verzeichnis lädt der Browser dann im Hintergrund nach.
 - **Route:** „Route öffnen“ startet die Navigation in Google Maps bzw. der Karten-App des Handys – das ist ein normaler Link und verursacht keine Kosten.
 
 ---

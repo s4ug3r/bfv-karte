@@ -15,7 +15,12 @@ const QUERY = `[out:csv(::lat,::lon,"name";false;"|")][timeout:180];
 area["ISO3166-2"="DE-BY"]["admin_level"="4"]->.by;
 node(area.by)["place"~"^(city|town|village|suburb|quarter)$"]["name"];
 out;`;
-const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+];
 
 if (existsSync(OUT) && Date.now() - statSync(OUT).mtimeMs < MAX_AGE_MS && !process.argv.includes('--force')) {
   console.log('[Orte] Ortsverzeichnis ist aktuell – überspringe Download.');

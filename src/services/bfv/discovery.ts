@@ -16,7 +16,7 @@
 import type { LatLng } from '../../types/match';
 import { haversineKm } from '../../utils/distance';
 import { clearLastGoogleError, findPlace, findTownCoarse, getLastGoogleError, isGoogleMapsLoaded, isUsingOsmFallback } from '../googleMaps';
-import { loadPlaceIndex, placeIndexWithin, setPlaceBias } from '../placeIndex';
+import { getPlaceIndexKind, loadPlaceIndex, placeIndexWithin, setPlaceBias } from '../placeIndex';
 import { clubNameFromTeam } from '../providers/bfvWidgetProvider';
 import type { AreaClub, AreaIndex, DiscoveryStats } from './areaIndex';
 import { AREA_ALGO, clubsInRadius, isFresh } from './areaIndex';
@@ -338,7 +338,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
   report();
   // Ohne Ortsverzeichnis müsste jeder Verein einzeln im Netz gesucht werden – langsamer und bei
   // gleichnamigen Orten unsicherer. Deshalb kurz darauf warten (es wird danach gespeichert).
-  if (!opts.deps?.locate) stats.placeIndex = !!(await placeIndexWithin(30_000));
+  if (!opts.deps?.locate) stats.placeIndex = (await placeIndexWithin(30_000)) ? (getPlaceIndexKind() ?? true) : false;
   throwIfAborted(signal);
   step = 'Suche Startpunkt…';
   report();

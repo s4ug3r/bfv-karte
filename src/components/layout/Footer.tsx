@@ -1,5 +1,5 @@
 /** Sichtbare Versionsnummer – zeigt nach dem Hochladen, ob die neue Version läuft. */
-export const APP_VERSION = '3.3.1';
+export const APP_VERSION = '3.4.0';
 
 interface Props {
   sourceLabel: string;
@@ -29,7 +29,11 @@ export function Footer({ sourceLabel }: Props) {
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
               © OpenStreetMap-Mitwirkende
             </a>{' '}
-            (Kartenbilder von openstreetmap.org, Suche über Photon/Nominatim). Wetter:{' '}
+            (Kartenbilder von openstreetmap.org, Suche über Photon/Nominatim). Grundliste der Orte:{' '}
+            <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer" className="underline">
+              GeoNames
+            </a>{' '}
+            (CC BY 4.0). Wetter:{' '}
             <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="underline">
               Open-Meteo
             </a>{' '}

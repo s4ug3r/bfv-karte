@@ -53,8 +53,8 @@ export interface DiscoveryStats {
   bfvRequests?: number;
   bfvAvgMs?: number;
   locateRequests?: number;
-  /** Stand das Ortsverzeichnis Bayern zur Verfügung? (sonst Einzelsuche im Netz) */
-  placeIndex?: boolean;
+  /** Ortsverzeichnis Bayern: true/'voll' = alle Orte, 'basis' = Städte und Gemeinden, false = keins */
+  placeIndex?: boolean | 'voll' | 'basis';
   locateAvgMs?: number;
 }
 

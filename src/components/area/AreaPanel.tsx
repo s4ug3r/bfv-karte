@@ -180,7 +180,14 @@ export function AreaPanel(p: Props) {
             </li>
             {p.index.lastRun.locator && <li>Ortssuche über: {p.index.lastRun.locator}</li>}
             {p.index.lastRun.placeIndex !== undefined && (
-              <li>Ortsverzeichnis Bayern: {p.index.lastRun.placeIndex ? 'geladen' : 'nicht verfügbar (Einzelsuche im Netz)'}</li>
+              <li>
+                Ortsverzeichnis Bayern:{' '}
+                {p.index.lastRun.placeIndex === 'basis'
+                  ? 'Grundliste (Städte und Gemeinden)'
+                  : p.index.lastRun.placeIndex
+                    ? 'vollständig'
+                    : 'nicht verfügbar (Einzelsuche im Netz)'}
+              </li>
             )}
             {p.index.lastRun.durationSec !== undefined && (
               <li>
