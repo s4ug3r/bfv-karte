@@ -7,6 +7,7 @@ import { MobileNav, type MobileTab } from './components/layout/MobileNav';
 import { Sheet } from './components/layout/Sheet';
 import { GeolocationDialog } from './components/location/GeolocationDialog';
 import { Welcome } from './components/location/Welcome';
+import type { ParsedSourceInput } from './services/bfv/sources';
 import { MapPanel } from './components/map/MapPanel';
 import type { MapViewHandle } from './components/map/MapView';
 import { MatchList } from './components/results/MatchList';
@@ -82,12 +83,31 @@ const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
 export default function App() {
   // Zuletzt gewählter Standort – nur in diesem Browser gespeichert, damit er beim nächsten Besuch da ist.
   const [location, setLocation] = usePersistentState<SelectedLocation | null>('bfv.location.v1', null, sanitizeLocation);
-  // Erster Start: erst den eigenen Ort wählen lassen
-  if (!location) return <Welcome onSelect={setLocation} />;
-  return <MainView location={location} setLocation={setLocation} />;
+  // Startverein aus dem Startbildschirm – nur für die allererste Erkundung
+  const [initialSeed, setInitialSeed] = useState<ParsedSourceInput | undefined>();
+  // Erster Start: Ort und (optional) Verein wählen lassen
+  if (!location) {
+    return (
+      <Welcome
+        onDone={(l, seed) => {
+          setInitialSeed(seed);
+          setLocation(l);
+        }}
+      />
+    );
+  }
+  return <MainView location={location} setLocation={setLocation} initialSeed={initialSeed} />;
 }
 
-function MainView({ location, setLocation }: { location: SelectedLocation; setLocation: (l: SelectedLocation) => void }) {
+function MainView({
+  location,
+  setLocation,
+  initialSeed,
+}: {
+  location: SelectedLocation;
+  setLocation: (l: SelectedLocation) => void;
+  initialSeed?: ParsedSourceInput;
+}) {
   // ─── Zustand ─────────────────────────────────────────────────────────────
   const [filters, setStoredFilters] = usePersistentState<Filters>('bfv.filters.v1', DEFAULT_FILTERS, sanitizeFilters);
   const [favTipDismissed, setFavTipDismissed] = usePersistentState<boolean>('bfv.favTip.dismissed', false, (v) => v === true);
@@ -146,8 +166,9 @@ function MainView({ location, setLocation }: { location: SelectedLocation; setLo
     const key = `${location.lat.toFixed(3)},${location.lng.toFixed(3)},${filters.radiusKm}`;
     if (autoStarted.current.has(key)) return;
     autoStarted.current.add(key);
-    void area.start(location, filters.radiusKm);
-  }, [needsDiscovery, online, area, location, filters.radiusKm]);
+    // erste Erkundung direkt vom Verein aus dem Startbildschirm
+    void area.start(location, filters.radiusKm, autoStarted.current.size === 1 ? initialSeed : undefined);
+  }, [needsDiscovery, online, area, location, filters.radiusKm, initialSeed]);
 
   const updateFilters = useCallback(
     (patch: Partial<Filters>) => setStoredFilters((f) => ({ ...f, ...patch })),

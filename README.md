@@ -82,7 +82,7 @@ Hinweis: Umgebungsvariablen (`.env`) werden beim Build eingebacken – also vor 
 
 ## Funktionen
 
-- **Standort:** Ortssuche über OpenStreetMap mit Vorschlägen beim Tippen (Bayern), „Meinen Standort verwenden“ (Browser-Geolocation nach Einwilligungsdialog). **Kein vorgegebener Ort:** Beim ersten Öffnen fragt ein Startbildschirm nach dem eigenen Ort (Suche oder GPS); danach merkt sich der Browser die Wahl.
+- **Standort:** Ortssuche über OpenStreetMap mit Vorschlägen beim Tippen (Bayern), „Meinen Standort verwenden“ (Browser-Geolocation nach Einwilligungsdialog). **Kein vorgegebener Ort:** Beim ersten Öffnen fragt ein Startbildschirm in zwei Schritten nach dem eigenen Ort (Suche oder GPS) und dem bfv.de-Link eines Vereins aus der Nähe (mit Suchhilfe und Einfügen-Knopf). Der Verein ist der Startpunkt der ersten Umgebungssuche; überspringen ist möglich, dann hilft das Vereinsverzeichnis.
 - **Umkreis:** 5 / 10 / 20 / 30 / 50 / 100 km – als Kreis auf der Karte dargestellt.
 - **Übersichtliche Bedienung:** Oben nur Standort (antippen öffnet die Ortssuche) und Kategorie-Chips; alle weiteren Filter und die Umgebungserkundung liegen in einem eigenen Bereich („Filter“), der am Handy von unten und am Desktop von rechts hereinfährt. Die Erkundung erscheint in der Liste nur, wenn etwas zu tun ist.
 - **Spieldetails:** Ein Tipp auf ein Spiel (oder „Details“ auf der Karte) öffnet Route, Karte, Kalender, Teilen, bfv.de sowie – bei BFV-Daten – die Ligatabelle (beide Teams hervorgehoben), die Form der letzten 5 Spiele (S/U/N) und die nächsten Spiele beider Mannschaften.
