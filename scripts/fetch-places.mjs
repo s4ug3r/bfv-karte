@@ -34,7 +34,7 @@ for (const endpoint of ENDPOINTS) {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'bfv-spiele-in-der-naehe' },
       body: `data=${encodeURIComponent(QUERY)}`,
-      signal: AbortSignal.timeout(200_000),
+      signal: AbortSignal.timeout(100_000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const csv = (await res.text()).trim();

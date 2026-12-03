@@ -20,6 +20,7 @@ import { getPlaceIndexKind, loadPlaceIndex, placeIndexWithin, setPlaceBias } fro
 import { clubNameFromTeam } from '../providers/bfvWidgetProvider';
 import type { AreaClub, AreaIndex, DiscoveryStats } from './areaIndex';
 import { AREA_ALGO, clubsInRadius, isFresh } from './areaIndex';
+import { clubsNearFromDirectory, loadClubDirectory } from './clubDirectory';
 import {
   fetchClubForTeam,
   fetchClubName,
@@ -34,6 +35,8 @@ import type { ParsedSourceInput } from './sources';
 const EDGE_MARGIN_KM = 3;
 /** Sicherheitsgrenze gegen ausufernde Erkundungen. */
 const MAX_CLUBS = 800;
+/** Weiter auseinander spielen Gegner praktisch nie (auch Bayernliga Nord/Süd bleibt darunter). */
+const MAX_OPPONENT_KM = 150;
 /** Höchstzahl an Schritten, um von einem entfernten Startverein in die gewählte Gegend zu wandern. */
 const MAX_WALK_HOPS = 40;
 /** Vereine, die grob (Ortsname) so nah liegen, werden auf der Wanderung genau verortet. */
@@ -83,6 +86,15 @@ export interface DiscoveryDeps {
   locate: (query: string, near?: LatLng) => Promise<{ location: LatLng; address?: string } | null>;
   /** Grobe Verortung ohne Kosten (nur Ortsname); undefined = nicht verfügbar. */
   locateCoarse: (clubName: string, near?: LatLng) => Promise<LatLng | null | undefined>;
+  /** Vereine im Umkreis laut Vereinsverzeichnis (null = kein Verzeichnis vorhanden). */
+  nearbyFromDirectory: (center: LatLng, limitKm: number) => Promise<{ id: string; name: string; teamId: string }[] | null>;
+}
+
+/** Standard: beim Build erzeugtes Vereinsverzeichnis + Ortsverzeichnis Bayern. */
+async function nearbyFromDirectoryDefault(center: LatLng, limitKm: number) {
+  const [entries, places] = await Promise.all([loadClubDirectory(), placeIndexWithin(30_000)]);
+  if (!entries || !places) return null;
+  return clubsNearFromDirectory(entries, places, center, limitKm);
 }
 
 const defaultDeps: DiscoveryDeps = {
@@ -93,6 +105,7 @@ const defaultDeps: DiscoveryDeps = {
   fetchClubForTeam,
   locate: findPlace,
   locateCoarse: findTownCoarse,
+  nearbyFromDirectory: nearbyFromDirectoryDefault,
 };
 
 async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
@@ -240,6 +253,9 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
       coarse = found;
       walkLoc.set(id, coarse);
     }
+    // Plausibel? Gegner spielen regional – liegt ein Gegner angeblich > 150 km vom Verein entfernt,
+    // ist er vermutlich falsch verortet (gleichnamiger Ort, Name ohne Ort) und wird übergangen.
+    if (coarse && near && haversineKm(near, coarse) > MAX_OPPONENT_KM) return;
     if (coarse && haversineKm(center, coarse) <= limitKm + WALK_PRECISE_MARGIN_KM) await consider(id, c.name, false, near);
   };
 
@@ -378,6 +394,26 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
       const neighbors = new Map<string, string>();
       collectNeighbors(res.matches, seedClub ?? '', teamId, neighbors, seenTeams, teamsWithoutClub, stats);
       await pool([...neighbors], CONCURRENCY, ([nid, nname]) => consider(nid, nname));
+    }
+  }
+
+  // ─── Vereinsverzeichnis ──────────────────────────────────────────────────
+  // Noch kein Verein im Umkreis bekannt: im Verzeichnis aller BFV-Vereine nachsehen, welche hier
+  // liegen, und direkt bei ihnen starten – keine Wanderung von einem entfernten Startverein nötig.
+  if (!opts.seed && queue.length === 0) {
+    step = 'Suche Vereine in deiner Nähe…';
+    report();
+    const nearby = await deps.nearbyFromDirectory(center, limitKm).catch(() => null);
+    if (nearby) {
+      stats.directoryClubs = nearby.length;
+      await pool(nearby.slice(0, 60), CONCURRENCY, async ({ id, name, teamId }) => {
+        club(id, name);
+        // Mannschaft merken – Ersatz, falls die Vereinsseite nicht lesbar ist
+        let m = seenTeams.get(id);
+        if (!m) seenTeams.set(id, (m = new Map()));
+        if (!m.has(teamId)) m.set(teamId, '');
+        await consider(id, name, false, center);
+      });
     }
   }
 

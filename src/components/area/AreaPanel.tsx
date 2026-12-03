@@ -179,6 +179,9 @@ export function AreaPanel(p: Props) {
               {p.index.lastRun.opponentsResolvedViaTeam}
             </li>
             {p.index.lastRun.locator && <li>Ortssuche über: {p.index.lastRun.locator}</li>}
+            {p.index.lastRun.directoryClubs !== undefined && (
+              <li>Vereinsverzeichnis: {p.index.lastRun.directoryClubs} Vereine in der Nähe als Startpunkte</li>
+            )}
             {p.index.lastRun.placeIndex !== undefined && (
               <li>
                 Ortsverzeichnis Bayern:{' '}

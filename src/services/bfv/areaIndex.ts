@@ -45,6 +45,8 @@ export interface DiscoveryStats {
   opponentsWithoutClubId: number;
   opponentsResolvedViaTeam: number;
   clubsInRadius: number;
+  /** Vereine, die laut Vereinsverzeichnis im Umkreis liegen (Startpunkte); undefined = kein Verzeichnis */
+  directoryClubs?: number;
   /** Letzter Google-Fehler während der Erkundung (z. B. fehlende API-Freigabe) */
   googleError?: string | null;
   /** Womit die Vereine verortet wurden */
@@ -79,8 +81,9 @@ export interface AreaIndex {
  * (z. B. "FC Lindach" aus Unterfranken am Chiemsee) und werden einmalig neu erkundet.
  * Mit Google gebaute Verzeichnisse sind davon nicht betroffen und bleiben erhalten.
  * 3 = auch die Einzelsuche im Netz (Photon/Nominatim) nimmt den Treffer nahe dem Gegner (Version 3.3).
+ * 4 = Start über das Vereinsverzeichnis direkt in der Nähe statt Wanderung (Version 3.5).
  */
-export const AREA_ALGO = 3;
+export const AREA_ALGO = 4;
 
 // v2: frühere Version konnte einen Umkreis fälschlich als erkundet markieren → neu anfangen
 const STORAGE_KEY = 'bfv.area.v3';

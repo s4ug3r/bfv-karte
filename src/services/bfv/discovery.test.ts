@@ -61,6 +61,7 @@ const deps: DiscoveryDeps = {
     return c ? { location: c.pos } : null;
   },
   locateCoarse: async (name) => Object.values(CLUBS).find((x) => name.startsWith(x.name))?.pos ?? null,
+  nearbyFromDirectory: async () => null,
 };
 
 describe('discoverArea', () => {
@@ -219,6 +220,7 @@ describe('discoverArea', () => {
         return p ? { location: p } : null;
       },
       locateCoarse: async (name, near) => resolve(name, near),
+      nearbyFromDirectory: async () => null,
     };
     const located: Record<string, LatLng | null | undefined> = {};
     await expect(
@@ -236,5 +238,24 @@ describe('discoverArea', () => {
       }),
     ).rejects.toThrow(); // kein Verein am Chiemsee bekannt → ehrliche Meldung statt falscher Spiele
     expect(located.L).not.toEqual(lindachChiemsee);
+  });
+
+  it('startet mit Vereinsverzeichnis direkt bei den Vereinen in der Nähe – ohne Wanderung', async () => {
+    calls.length = 0;
+    const steps: string[] = [];
+    const index = await discoverArea({
+      index: emptyIndex(),
+      center,
+      radiusKm: 20,
+      fallbackSeeds: [{ id: 'E', kind: 'club' }],
+      signal: new AbortController().signal,
+      onProgress: (p) => steps.push(p.step),
+      deps: { ...deps, nearbyFromDirectory: async () => [{ id: 'C', name: 'Verein C', teamId: 'C1' }] },
+    });
+    expect(clubsInRadius(index, center, 20).map((c) => c.id).sort()).toEqual(['A', 'B', 'C', 'D']);
+    expect(index.lastRun?.directoryClubs).toBe(1);
+    // weder Startverein E erkundet noch gewandert
+    expect(calls).not.toContain('club:E');
+    expect(steps.some((s) => s.includes('Weg in deine Gegend'))).toBe(false);
   });
 });
