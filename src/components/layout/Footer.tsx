@@ -1,5 +1,5 @@
 /** Sichtbare Versionsnummer – zeigt nach dem Hochladen, ob die neue Version läuft. */
-export const APP_VERSION = '3.2.0';
+export const APP_VERSION = '3.3.0';
 
 interface Props {
   sourceLabel: string;

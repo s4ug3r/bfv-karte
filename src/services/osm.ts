@@ -26,8 +26,18 @@ export interface OsmPlace {
   address?: string;
 }
 
+/** Grobe Entfernung zum Vergleichen (Grad, längenkorrigiert) – genügt zum Auswählen des nächsten Treffers. */
+const roughDist = (a: LatLng, b: LatLng) => Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos((a.lat * Math.PI) / 180));
+
+/** Von mehreren Treffern den nächsten zu `near` nehmen (gleichnamige Orte!), sonst den ersten. */
+function nearest<T extends { location: LatLng }>(hits: T[], near?: LatLng): T | null {
+  if (hits.length === 0) return null;
+  if (!near) return hits[0];
+  return hits.reduce((best, h) => (roughDist(near, h.location) < roughDist(near, best.location) ? h : best));
+}
+
 /** Eine Nominatim-Suche, global auf max. 1 Anfrage/Sekunde gedrosselt. */
-export function nominatimSearch(query: string): Promise<OsmPlace | null> {
+export function nominatimSearch(query: string, near?: LatLng): Promise<OsmPlace | null> {
   const run = async (): Promise<OsmPlace | null> => {
     const wait = lastRequest + MIN_INTERVAL_MS - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -39,18 +49,16 @@ export function nominatimSearch(query: string): Promise<OsmPlace | null> {
       countrycodes: 'de',
       viewbox: BAVARIA_VIEWBOX,
       bounded: '1',
-      limit: '1',
+      limit: near ? '5' : '1',
       'accept-language': 'de',
     });
     const res = await fetch(`${ENDPOINT}?${params}`, { headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error(`OpenStreetMap-Suche: HTTP ${res.status}`);
     const results = (await res.json()) as { lat: string; lon: string; display_name?: string }[];
-    const hit = results[0];
-    if (!hit) return null;
-    const location = { lat: Number(hit.lat), lng: Number(hit.lon) };
-    return Number.isFinite(location.lat) && Number.isFinite(location.lng)
-      ? { location, address: hit.display_name }
-      : null;
+    const places = results
+      .map((r) => ({ location: { lat: Number(r.lat), lng: Number(r.lon) }, address: r.display_name }))
+      .filter((p) => Number.isFinite(p.location.lat) && Number.isFinite(p.location.lng));
+    return nearest(places, near);
   };
   const result = queue.then(run, run);
   queue = result.catch(() => undefined);
@@ -118,20 +126,31 @@ interface PhotonFeature {
   properties?: { name?: string; city?: string; postcode?: string; countrycode?: string; state?: string };
 }
 
-export function photonSearch(query: string): Promise<OsmPlace | null> {
+/**
+ * Photon-Suche in Bayern. Mit `near` werden mehrere Treffer geholt und der nächste genommen –
+ * sonst landet bei gleichnamigen Orten ein beliebiger irgendwo in Bayern.
+ */
+export function photonSearch(query: string, near?: LatLng): Promise<OsmPlace | null> {
   return withPhotonSlot(async () => {
-    const params = new URLSearchParams({ q: query, limit: '3', lang: 'de', bbox: BAVARIA_BBOX });
+    const params = new URLSearchParams({ q: query, limit: near ? '8' : '3', lang: 'de', bbox: BAVARIA_BBOX });
+    if (near) {
+      params.set('lat', near.lat.toFixed(3));
+      params.set('lon', near.lng.toFixed(3));
+    }
     const res = await fetch(`${PHOTON}?${params}`, { headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error(`Photon: HTTP ${res.status}`);
     const json = (await res.json()) as { features?: PhotonFeature[] };
-    const hit = (json.features ?? []).find((f) => !f.properties?.countrycode || f.properties.countrycode === 'DE');
-    const c = hit?.geometry?.coordinates;
-    if (!c) return null;
-    const p = hit?.properties ?? {};
-    return {
-      location: { lat: c[1], lng: c[0] },
-      address: [p.name, [p.postcode, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || undefined,
-    };
+    const places: OsmPlace[] = [];
+    for (const f of json.features ?? []) {
+      const c = f.geometry?.coordinates;
+      if (!c || (f.properties?.countrycode && f.properties.countrycode !== 'DE')) continue;
+      const p = f.properties ?? {};
+      places.push({
+        location: { lat: c[1], lng: c[0] },
+        address: [p.name, [p.postcode, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || undefined,
+      });
+    }
+    return nearest(places, near);
   });
 }
 
@@ -168,17 +187,21 @@ export function photonSuggest(query: string, signal?: AbortSignal): Promise<Plac
 
 const townCache = new Map<string, Promise<OsmPlace | null>>();
 
-/** Photon, bei Fehler Nominatim. Gleiche Suchbegriffe werden zusammengelegt. */
-export function openSearch(query: string): Promise<OsmPlace | null> {
-  const key = query.trim().toLowerCase();
+/**
+ * Photon, bei Fehler Nominatim. Gleiche Suchbegriffe (in derselben Gegend) werden zusammengelegt.
+ * `near`: gleichnamige Orte zugunsten dieses Punkts auflösen.
+ */
+export function openSearch(query: string, near?: LatLng): Promise<OsmPlace | null> {
+  const area = near ? `@${(Math.round(near.lat * 2) / 2).toFixed(1)},${(Math.round(near.lng * 2) / 2).toFixed(1)}` : '';
+  const key = `${query.trim().toLowerCase()}${area}`;
   const hit = townCache.get(key);
   if (hit) return hit;
   const value = (async () => {
     try {
-      return await photonSearch(query);
+      return await photonSearch(query, near);
     } catch (err) {
       console.info('[OpenStreetMap] Photon nicht erreichbar, nutze Nominatim:', err);
-      return nominatimSearch(query);
+      return nominatimSearch(query, near);
     }
   })();
   townCache.set(key, value);

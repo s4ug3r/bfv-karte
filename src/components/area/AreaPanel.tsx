@@ -179,6 +179,9 @@ export function AreaPanel(p: Props) {
               {p.index.lastRun.opponentsResolvedViaTeam}
             </li>
             {p.index.lastRun.locator && <li>Ortssuche über: {p.index.lastRun.locator}</li>}
+            {p.index.lastRun.placeIndex !== undefined && (
+              <li>Ortsverzeichnis Bayern: {p.index.lastRun.placeIndex ? 'geladen' : 'nicht verfügbar (Einzelsuche im Netz)'}</li>
+            )}
             {p.index.lastRun.durationSec !== undefined && (
               <li>
                 Dauer: {p.index.lastRun.durationSec} s · BFV: {p.index.lastRun.bfvRequests} Anfragen à Ø{' '}

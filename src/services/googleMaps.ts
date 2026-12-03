@@ -27,8 +27,8 @@ interface GeocodeCacheEntry {
   t: number;
 }
 
-// .2: Ortssuchen von Version 3.0/3.1 lösten gleichnamige Orte teils falsch auf → verwerfen
-const CACHE_KEY = `bfv.geocode.${config.cacheVersion}.2`;
+// .3: Ortssuchen von Version 3.0–3.2 lösten gleichnamige Orte teils falsch auf → verwerfen
+const CACHE_KEY = `bfv.geocode.${config.cacheVersion}.3`;
 const MAX_ENTRIES = 2000;
 
 let cache: Record<string, GeocodeCacheEntry> | null = null;
@@ -130,9 +130,9 @@ function noteGoogleError(where: string, err: unknown) {
 }
 
 /** Ortssuche bei OpenStreetMap; Fehler werden gemeldet, aber nicht geworfen. */
-async function osmSearch(query: string): Promise<OsmPlace | null | 'error'> {
+async function osmSearch(query: string, near?: LatLng): Promise<OsmPlace | null | 'error'> {
   try {
-    return await openSearch(query);
+    return await openSearch(query, near);
   } catch (err) {
     lastGoogleError = describeError(err);
     console.warn('[OpenStreetMap] Suche fehlgeschlagen:', query, err);
@@ -233,7 +233,7 @@ export async function findPlace(query: string, near?: LatLng): Promise<FoundPlac
     // Einzelsuche (Photon, sonst Nominatim): Ort aus dem Vereinsnamen, sonst der Suchtext selbst
     let hadError = false;
     for (const q of [...new Set([town, query].filter(Boolean))]) {
-      const osm = await osmSearch(q);
+      const osm = await osmSearch(q, bias);
       if (osm === 'error') {
         hadError = true;
         continue;

@@ -16,7 +16,7 @@
 import type { LatLng } from '../../types/match';
 import { haversineKm } from '../../utils/distance';
 import { clearLastGoogleError, findPlace, findTownCoarse, getLastGoogleError, isGoogleMapsLoaded, isUsingOsmFallback } from '../googleMaps';
-import { loadPlaceIndex, setPlaceBias } from '../placeIndex';
+import { loadPlaceIndex, placeIndexWithin, setPlaceBias } from '../placeIndex';
 import { clubNameFromTeam } from '../providers/bfvWidgetProvider';
 import type { AreaClub, AreaIndex, DiscoveryStats } from './areaIndex';
 import { AREA_ALGO, clubsInRadius, isFresh } from './areaIndex';
@@ -325,7 +325,13 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
   };
 
   // ─── Startpunkte ─────────────────────────────────────────────────────────
-  step = 'Suche Startpunkt und lade Ortsverzeichnis…';
+  step = 'Lade Ortsverzeichnis Bayern…';
+  report();
+  // Ohne Ortsverzeichnis müsste jeder Verein einzeln im Netz gesucht werden – langsamer und bei
+  // gleichnamigen Orten unsicherer. Deshalb kurz darauf warten (es wird danach gespeichert).
+  if (!opts.deps?.locate) stats.placeIndex = !!(await placeIndexWithin(30_000));
+  throwIfAborted(signal);
+  step = 'Suche Startpunkt…';
   report();
 
   // Bereits bekannte Vereine im Umkreis
@@ -459,9 +465,10 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
   index.lastRun = stats;
   console.info('[Erkundung] Ergebnis', stats);
 
-  // Abgedeckten Kreis nur eintragen, wenn Vereine im Umkreis gefunden wurden und die
-  // Erkundung nicht an der Sicherheitsgrenze endete
-  if (stats.clubsInRadius > 1 && queued.size < MAX_CLUBS) {
+  // Abgedeckten Kreis nur eintragen, wenn genug Vereine im Umkreis gefunden wurden und die
+  // Erkundung nicht an der Sicherheitsgrenze endete. Bei zu wenigen Vereinen stimmt meist
+  // etwas mit der Verortung nicht – dann beim nächsten Öffnen erneut erkunden.
+  if (stats.clubsInRadius >= minClubsForCoverage(radiusKm) && queued.size < MAX_CLUBS) {
     index.covered = [
       ...index.covered.filter((a) => isFresh(a.at)),
       { lat: center.lat, lng: center.lng, radiusKm, at: Date.now() },
@@ -472,6 +479,14 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
   step = 'Fertig';
   report();
   return index;
+}
+
+/**
+ * Mindestzahl an Vereinen, ab der ein Umkreis als erkundet gilt. In Bayern liegen in 20 km
+ * praktisch immer deutlich mehr Vereine; 2 Treffer deuten auf eine fehlgeschlagene Verortung.
+ */
+export function minClubsForCoverage(radiusKm: number): number {
+  return radiusKm <= 5 ? 1 : radiusKm <= 10 ? 2 : radiusKm <= 20 ? 4 : 6;
 }
 
 /** Gegner-Vereine (und deren Mannschaften) aus einem Spielplan einsammeln. */

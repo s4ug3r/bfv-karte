@@ -53,6 +53,8 @@ export interface DiscoveryStats {
   bfvRequests?: number;
   bfvAvgMs?: number;
   locateRequests?: number;
+  /** Stand das Ortsverzeichnis Bayern zur Verfügung? (sonst Einzelsuche im Netz) */
+  placeIndex?: boolean;
   locateAvgMs?: number;
 }
 
@@ -76,8 +78,9 @@ export interface AreaIndex {
  * mit OpenStreetMap ohne diese Regel gebaut wurden, können Vereine an falschen Orten enthalten
  * (z. B. "FC Lindach" aus Unterfranken am Chiemsee) und werden einmalig neu erkundet.
  * Mit Google gebaute Verzeichnisse sind davon nicht betroffen und bleiben erhalten.
+ * 3 = auch die Einzelsuche im Netz (Photon/Nominatim) nimmt den Treffer nahe dem Gegner (Version 3.3).
  */
-export const AREA_ALGO = 2;
+export const AREA_ALGO = 3;
 
 // v2: frühere Version konnte einen Umkreis fälschlich als erkundet markieren → neu anfangen
 const STORAGE_KEY = 'bfv.area.v3';
