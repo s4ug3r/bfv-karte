@@ -19,7 +19,7 @@ import { clearLastGoogleError, findPlace, findTownCoarse, getLastGoogleError, is
 import { loadPlaceIndex, setPlaceBias } from '../placeIndex';
 import { clubNameFromTeam } from '../providers/bfvWidgetProvider';
 import type { AreaClub, AreaIndex, DiscoveryStats } from './areaIndex';
-import { clubsInRadius, isFresh } from './areaIndex';
+import { AREA_ALGO, clubsInRadius, isFresh } from './areaIndex';
 import {
   fetchClubForTeam,
   fetchClubName,
@@ -80,9 +80,9 @@ export interface DiscoveryDeps {
   fetchTeamMatches: typeof fetchTeamMatchesCached;
   fetchClubForTeam: typeof fetchClubForTeam;
   /** Ort eines Vereins suchen (Google Places), z. B. "TSV 1865 Dachau Sportplatz" */
-  locate: (query: string) => Promise<{ location: LatLng; address?: string } | null>;
+  locate: (query: string, near?: LatLng) => Promise<{ location: LatLng; address?: string } | null>;
   /** Grobe Verortung ohne Kosten (nur Ortsname); undefined = nicht verfügbar. */
-  locateCoarse: (clubName: string) => Promise<LatLng | null | undefined>;
+  locateCoarse: (clubName: string, near?: LatLng) => Promise<LatLng | null | undefined>;
 }
 
 const defaultDeps: DiscoveryDeps = {
@@ -119,6 +119,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
   }
   // Arbeitskopie – das gespeicherte Verzeichnis wird erst über Checkpoints/Ergebnis ersetzt
   const index: AreaIndex = structuredClone(opts.index);
+  index.algo = AREA_ALGO; // auch Zwischenstände (Checkpoints) tragen den neuen Stand
   const now = Date.now();
   const startedAt = now;
   const limitKm = radiusKm + EDGE_MARGIN_KM;
@@ -173,8 +174,12 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
   /** In diesem Durchlauf schon gesucht – nie zweimal suchen, auch wenn nicht gefunden */
   const attempted = new Set<string>();
 
-  /** Verein verorten (einmal pro 30 Tage) und ggf. zur Erkundung vormerken. */
-  const consider = async (id: string, nameGuess: string, force = false) => {
+  /**
+   * Verein verorten (einmal pro 30 Tage) und ggf. zur Erkundung vormerken.
+   * `near`: Lage des Vereins, über dessen Spielplan dieser gefunden wurde – entscheidet bei
+   * gleichnamigen Orten (sonst landet z. B. "FC Lindach" aus Unterfranken am Chiemsee).
+   */
+  const consider = async (id: string, nameGuess: string, force = false, near?: LatLng) => {
     const c = club(id, nameGuess);
     const needsLocation = c.location === undefined || c.location === null || !isFresh(c.locatedAt, now);
     if (needsLocation && !attempted.has(id)) {
@@ -186,7 +191,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
         const officialName = await timed('bfv', () => deps.fetchClubName(id, signal));
         if (officialName) c.name = officialName;
       }
-      const place = hasRealName(c) ? await timed('locate', () => locateClub(c.name)) : null;
+      const place = hasRealName(c) ? await timed('locate', () => locateClub(c.name, near)) : null;
       c.location = place?.location ?? null;
       c.address = place?.address;
       c.locatedAt = Date.now();
@@ -208,9 +213,8 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
     }
   }
 
-  /** Mehrere Suchvarianten, bis Google einen Ort findet. */
-  // Eine Suche genügt: findPlace probiert selbst Google (Sportplatz) und OpenStreetMap (Ort) durch
-  const locateClub = (name: string) => deps.locate(`${name} Sportplatz`);
+  // Eine Suche genügt: findPlace probiert selbst Ortsverzeichnis und OpenStreetMap durch
+  const locateClub = (name: string, near?: LatLng) => deps.locate(`${name} Sportplatz`, near);
 
   /** Grob verortete Vereine der Wanderung (nicht gespeichert – nur für die Richtung) */
   const walkLoc = new Map<string, LatLng | null>();
@@ -219,7 +223,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
    * Nachbar auf der Wanderung: erst kostenlos grob über den Ortsnamen verorten und nur
    * Vereine in Zielnähe genau suchen (Google). So kostet die Wanderung kaum Places-Anfragen.
    */
-  const considerForWalk = async (id: string) => {
+  const considerForWalk = async (id: string, near?: LatLng) => {
     const c = club(id);
     if (c.location !== undefined && isFresh(c.locatedAt, now)) {
       enqueue(c);
@@ -228,15 +232,15 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
     if (!hasRealName(c)) return;
     let coarse = walkLoc.get(id);
     if (coarse === undefined) {
-      const found = await deps.locateCoarse(c.name);
+      const found = await deps.locateCoarse(c.name, near);
       if (found === undefined) {
-        await consider(id, c.name); // kein Ortsverzeichnis – genau verorten
+        await consider(id, c.name, false, near); // kein Ortsverzeichnis – genau verorten
         return;
       }
       coarse = found;
       walkLoc.set(id, coarse);
     }
-    if (coarse && haversineKm(center, coarse) <= limitKm + WALK_PRECISE_MARGIN_KM) await consider(id, c.name);
+    if (coarse && haversineKm(center, coarse) <= limitKm + WALK_PRECISE_MARGIN_KM) await consider(id, c.name, false, near);
   };
 
   /** Mannschaften eines Vereins laden und Nachbarn einsammeln. */
@@ -293,11 +297,12 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
       for (const [nid, nname] of neighbors) club(nid, nname);
     }
 
-    // Nachbarn verorten und vormerken
+    // Nachbarn verorten und vormerken – gleichnamige Orte zugunsten der Gegend dieses Vereins
+    const near = c.location ?? walkLoc.get(id) ?? undefined;
     await pool(c.neighbors ?? [], CONCURRENCY, async (nid) => {
-      if (mode === 'walk') return considerForWalk(nid);
+      if (mode === 'walk') return considerForWalk(nid, near);
       const n = club(nid);
-      await consider(nid, n.name === nid ? '' : n.name);
+      await consider(nid, n.name === nid ? '' : n.name, false, near);
     });
 
     done++;
@@ -463,6 +468,7 @@ export async function discoverArea(opts: DiscoveryOptions): Promise<AreaIndex> {
     ];
   }
   index.updatedAt = Date.now();
+  index.algo = AREA_ALGO;
   step = 'Fertig';
   report();
   return index;

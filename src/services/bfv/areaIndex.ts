@@ -67,7 +67,17 @@ export interface AreaIndex {
   covered: CoveredArea[];
   updatedAt: number;
   lastRun?: DiscoveryStats;
+  /** Stand des Verortungsverfahrens, mit dem das Verzeichnis gebaut wurde (siehe AREA_ALGO). */
+  algo?: number;
 }
+
+/**
+ * 2 = gleichnamige Orte werden über den Gegner-Verein aufgelöst (Version 3.2). Verzeichnisse, die
+ * mit OpenStreetMap ohne diese Regel gebaut wurden, können Vereine an falschen Orten enthalten
+ * (z. B. "FC Lindach" aus Unterfranken am Chiemsee) und werden einmalig neu erkundet.
+ * Mit Google gebaute Verzeichnisse sind davon nicht betroffen und bleiben erhalten.
+ */
+export const AREA_ALGO = 2;
 
 // v2: frühere Version konnte einen Umkreis fälschlich als erkundet markieren → neu anfangen
 const STORAGE_KEY = 'bfv.area.v3';
@@ -77,6 +87,7 @@ export const emptyIndex = (): AreaIndex => ({ version: 1, clubs: {}, covered: []
 export function loadAreaIndex(): AreaIndex {
   const stored = readJson<AreaIndex | null>(STORAGE_KEY, null);
   if (!stored || stored.version !== 1 || typeof stored.clubs !== 'object') return emptyIndex();
+  if ((stored.algo ?? 0) < AREA_ALGO && stored.lastRun?.locator === 'OpenStreetMap') return emptyIndex();
   return stored;
 }
 

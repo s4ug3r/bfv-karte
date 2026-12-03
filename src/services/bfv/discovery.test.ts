@@ -167,4 +167,74 @@ describe('discoverArea', () => {
     });
     expect(calls).not.toContain('club:E');
   });
+
+  it('löst gleichnamige Orte über den Gegner auf (FC Lindach bleibt in Unterfranken)', async () => {
+    // Startverein S in Schweinfurt spielt gegen L "FC Lindach". "Lindach" gibt es bei Schweinfurt UND am Chiemsee.
+    const schweinfurt = { lat: 50.05, lng: 10.23 };
+    const lindachUnterfranken = { lat: 49.95, lng: 10.3 };
+    const lindachChiemsee = { lat: 47.95, lng: 12.45 };
+    const chiemsee = { lat: 47.87, lng: 12.35 };
+    const names: Record<string, string> = { S: 'FT Schweinfurt', L: 'FC Lindach' };
+    const km = (a: LatLng, b: LatLng) => Math.hypot(a.lat - b.lat, a.lng - b.lng);
+    const resolve = (q: string, near?: LatLng): LatLng | null => {
+      if (q.startsWith('FT Schweinfurt')) return schweinfurt;
+      if (q.startsWith('FC Lindach')) {
+        // ohne Hinweis entscheidet der Suchmittelpunkt (Chiemsee) – genau das war der Fehler
+        const ref = near ?? chiemsee;
+        return km(ref, lindachUnterfranken) < km(ref, lindachChiemsee) ? lindachUnterfranken : lindachChiemsee;
+      }
+      return null;
+    };
+    const ambiguous: DiscoveryDeps = {
+      fetchClubName: async (id) => names[id] ?? null,
+      fetchClubTeamIds: async (id) => [`${id}1`],
+      fetchCompetitionTeams: async () => ({ competitionName: 'L', teams: [] }),
+      fetchTeamMatches: async (teamId) => {
+        const m: BfvMatch = {
+          matchId: 'S-L',
+          compoundId: 'L',
+          competitionName: 'Kreisliga',
+          competitionType: 'Meisterschaft',
+          teamType: 'Herren',
+          kickoffDate: '08.11.2026',
+          kickoffTime: '15:00',
+          homeTeamName: names.S,
+          homeTeamPermanentId: 'S1',
+          homeClubId: 'S',
+          guestTeamName: names.L,
+          guestTeamPermanentId: 'L1',
+          guestClubId: 'L',
+          result: '',
+          prePublished: false,
+        };
+        const club = teamId[0];
+        return {
+          team: { permanentId: teamId, name: names[club], typeName: 'Herren', clubId: club, clubName: names[club], compoundId: 'L', competitionName: 'L' },
+          matches: [m],
+        };
+      },
+      fetchClubForTeam: async (teamId) => ({ id: teamId[0], name: names[teamId[0]] }),
+      locate: async (q, near) => {
+        const p = resolve(q, near);
+        return p ? { location: p } : null;
+      },
+      locateCoarse: async (name, near) => resolve(name, near),
+    };
+    const located: Record<string, LatLng | null | undefined> = {};
+    await expect(
+      discoverArea({
+        index: emptyIndex(),
+        center: chiemsee,
+        radiusKm: 20,
+        fallbackSeeds: [{ id: 'S', kind: 'club' }],
+        signal: new AbortController().signal,
+        onProgress: () => {},
+        onCheckpoint: (i) => Object.assign(located, Object.fromEntries(Object.values(i.clubs).map((c) => [c.id, c.location]))),
+        deps: ambiguous,
+      }).catch((e) => {
+        throw e;
+      }),
+    ).rejects.toThrow(); // kein Verein am Chiemsee bekannt → ehrliche Meldung statt falscher Spiele
+    expect(located.L).not.toEqual(lindachChiemsee);
+  });
 });

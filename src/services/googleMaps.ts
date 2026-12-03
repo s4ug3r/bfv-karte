@@ -27,7 +27,8 @@ interface GeocodeCacheEntry {
   t: number;
 }
 
-const CACHE_KEY = `bfv.geocode.${config.cacheVersion}`;
+// .2: Ortssuchen von Version 3.0/3.1 lösten gleichnamige Orte teils falsch auf → verwerfen
+const CACHE_KEY = `bfv.geocode.${config.cacheVersion}.2`;
 const MAX_ENTRIES = 2000;
 
 let cache: Record<string, GeocodeCacheEntry> | null = null;
@@ -181,11 +182,18 @@ export interface FoundPlace {
  *   1. Google Places (genauer Sportplatz), falls verfügbar
  *   2. OpenStreetMap: erst der Ort aus dem Vereinsnamen ("Dachau"), sonst der ganze Text
  * Für die Umkreissuche genügt die Ortsmitte; die Spielorte sind dann als "ohne Gewähr" markiert.
+ *
+ * `near`: Gleichnamige Orte ("Lindach", "Kirchdorf" …) werden zugunsten dieses Punkts aufgelöst –
+ * bei der Erkundung ist das der Verein, über dessen Spielplan der gesuchte Verein gefunden wurde
+ * (Gegner spielen in derselben Gegend). Ohne Angabe gilt der Suchmittelpunkt.
  */
-export async function findPlace(query: string): Promise<FoundPlace | null> {
+export async function findPlace(query: string, near?: LatLng): Promise<FoundPlace | null> {
   const key = normalizeText(query);
   if (!key) return null;
-  const entry = await cachedLookup(`p:${key}`, async () => {
+  const bias = near ?? getPlaceBias();
+  // Ergebnis hängt bei gleichnamigen Orten von der Gegend ab → grobe Gegend (~50 km) im Cache-Schlüssel
+  const area = bias ? `@${(Math.round(bias.lat * 2) / 2).toFixed(1)},${(Math.round(bias.lng * 2) / 2).toFixed(1)}` : '';
+  const entry = await cachedLookup(`p:${key}${area}`, async () => {
     const PlaceCtor = isGoogleMapsLoaded()
       ? (google.maps.places as unknown as {
           Place?: { searchByText: (req: Record<string, unknown>) => Promise<{ places: PlaceResult[] }> };
@@ -218,7 +226,7 @@ export async function findPlace(query: string): Promise<FoundPlace | null> {
     const town = townFromClubName(query);
     const places = await placeIndexWithin(3000);
     if (places) {
-      const hit = lookupPlace(places, town || query, getPlaceBias());
+      const hit = lookupPlace(places, town || query, bias);
       if (hit) return { p: hit, a: town || undefined };
     }
 
@@ -244,11 +252,11 @@ export async function findPlace(query: string): Promise<FoundPlace | null> {
  * mitgelieferte OSM-Ortsverzeichnis – keine Google- oder Netzwerkanfrage pro Verein.
  * undefined = Ortsverzeichnis nicht verfügbar, null = Ort nicht gefunden.
  */
-export async function findTownCoarse(clubName: string): Promise<LatLng | null | undefined> {
+export async function findTownCoarse(clubName: string, near?: LatLng): Promise<LatLng | null | undefined> {
   const places = await placeIndexWithin(3000);
   if (!places) return undefined;
   const town = townFromClubName(clubName);
-  return lookupPlace(places, town || clubName, getPlaceBias());
+  return lookupPlace(places, town || clubName, near ?? getPlaceBias());
 }
 
 interface PlaceResult {
