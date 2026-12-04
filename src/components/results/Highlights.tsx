@@ -18,8 +18,8 @@ interface UpcomingProps {
 export function UpcomingCard({ matches, now, onSelect }: UpcomingProps) {
   if (matches.length === 0) return null;
   return (
-    <section aria-labelledby="next-h" className="rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
-      <h2 id="next-h" className="mb-1 flex items-center gap-2 px-1 font-display text-lg font-semibold text-bfv-800">
+    <section aria-labelledby="next-h" className="rounded-2xl bg-surface p-3 shadow-sm ring-1 ring-slate-200">
+      <h2 id="next-h" className="mb-1 flex items-center gap-2 px-1 font-display text-lg font-semibold text-ink">
         <span className="relative flex h-2.5 w-2.5" aria-hidden>
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-60 motion-reduce:hidden" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
@@ -71,9 +71,9 @@ export function FavoritesCard(p: FavoritesProps) {
   }
 
   return (
-    <section aria-labelledby="fav-h" className="rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+    <section aria-labelledby="fav-h" className="rounded-2xl bg-surface p-3 shadow-sm ring-1 ring-slate-200">
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <h2 id="fav-h" className="flex items-center gap-1.5 font-display text-lg font-semibold text-bfv-800">
+        <h2 id="fav-h" className="flex items-center gap-1.5 font-display text-lg font-semibold text-ink">
           <IconStar filled width={17} height={17} className="text-amber-500" />
           Meine Vereine
         </h2>
@@ -90,7 +90,7 @@ export function FavoritesCard(p: FavoritesProps) {
             aria-hidden
           >
             <span
-              className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${
+              className={`absolute top-0.5 h-4 w-4 rounded-full bg-surface shadow transition-all ${
                 p.onlyFavorites ? 'left-[1.125rem]' : 'left-0.5'
               }`}
             />
@@ -138,7 +138,7 @@ export function FavoritesCard(p: FavoritesProps) {
                   <span className="block truncate text-slate-500">{r.awayTeam}</span>
                 </span>
                 <span
-                  className={`shrink-0 rounded-lg px-2 py-1 text-sm font-bold tabular-nums text-white ${
+                  className={`shrink-0 rounded-lg px-2 py-1 text-sm font-bold tabular-nums text-onbrand ${
                     r.outcome === 'S' ? 'bg-green-600' : r.outcome === 'N' ? 'bg-red-500' : 'bg-slate-400'
                   }`}
                   title={r.outcome === 'S' ? 'Sieg' : r.outcome === 'N' ? 'Niederlage' : 'Unentschieden'}
@@ -169,7 +169,7 @@ function MatchRows({ matches, now, onSelect }: { matches: MatchWithDistance[]; n
             >
               <span
                 className={`w-[4.75rem] shrink-0 rounded-lg px-1 py-1.5 text-center text-xs font-bold tabular-nums ${
-                  running ? 'bg-green-500 text-white' : 'bg-bfv-50 text-bfv-800'
+                  running ? 'bg-green-500 text-onbrand' : 'bg-bfv-50 text-ink'
                 }`}
               >
                 {when}

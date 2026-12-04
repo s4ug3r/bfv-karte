@@ -27,11 +27,11 @@ export function ResultBar({ count, timeLabel, indoorCount = 0, loading, refreshi
       <div aria-live="polite">
         {loading ? (
           <p className="flex items-center gap-2 py-1.5 text-sm font-medium text-slate-600">
-            <Spinner className="text-bfv-700" /> Spiele werden gesucht…
+            <Spinner className="text-accent" /> Spiele werden gesucht…
           </p>
         ) : (
           <>
-            <p className="flex items-center gap-2 font-display text-[28px] font-bold leading-none text-bfv-800">
+            <p className="flex items-center gap-2 font-display text-[28px] font-bold leading-none text-ink">
               {count} {count === 1 ? 'Spiel' : 'Spiele'}
               {refreshing && <Spinner className="h-3.5 w-3.5 text-slate-400" />}
             </p>
@@ -61,7 +61,7 @@ export function ResultBar({ count, timeLabel, indoorCount = 0, loading, refreshi
               title={label}
               onClick={() => onViewChange(value)}
               className={`flex h-8 w-9 items-center justify-center rounded-lg transition ${
-                active ? 'bg-white text-bfv-800 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:bg-white/60 hover:text-slate-800'
+                active ? 'bg-surface text-ink shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:bg-surface/60 hover:text-slate-800'
               }`}
             >
               <Icon width={16} height={16} />

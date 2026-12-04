@@ -31,7 +31,7 @@ export function TournamentCard({ matches, activeId, onOpen }: Props) {
 
   return (
     <article
-      className={`relative overflow-hidden rounded-2xl bg-white shadow-sm shadow-bfv-950/5 ring-1 ${
+      className={`animate-fade-up relative overflow-hidden rounded-2xl bg-surface shadow-sm shadow-bfv-950/5 ring-1 ${
         containsActive ? 'ring-2 ring-raute' : 'ring-slate-200'
       }`}
     >
@@ -44,7 +44,7 @@ export function TournamentCard({ matches, activeId, onOpen }: Props) {
         className="flex w-full items-stretch text-left"
       >
         <span className="flex w-[4.25rem] shrink-0 flex-col items-center justify-center gap-0.5 border-r border-slate-100 py-3 sm:w-[4.75rem]">
-          <span className="font-display text-[20px] font-semibold leading-none tabular-nums text-bfv-900">{formatTime(first.kickoff)}</span>
+          <span className="font-display text-[20px] font-semibold leading-none tabular-nums text-ink">{formatTime(first.kickoff)}</span>
           <span className="text-[10px] font-medium text-slate-500">bis {formatTime(last.kickoff)}</span>
         </span>
         <span className="min-w-0 flex-1 py-2.5 pl-3 pr-2">
@@ -81,8 +81,8 @@ export function TournamentCard({ matches, activeId, onOpen }: Props) {
                 <button
                   type="button"
                   onClick={() => onOpen(m.id)}
-                  className={`flex w-full items-center gap-3 py-2 pl-4 pr-3 text-left text-sm hover:bg-white ${
-                    m.id === activeId ? 'bg-white' : ''
+                  className={`flex w-full items-center gap-3 py-2 pl-4 pr-3 text-left text-sm hover:bg-surface ${
+                    m.id === activeId ? 'bg-surface' : ''
                   }`}
                   aria-label={`Details: ${m.homeTeam} gegen ${m.awayTeam}, ${formatTime(m.kickoff)} Uhr`}
                 >
@@ -92,11 +92,11 @@ export function TournamentCard({ matches, activeId, onOpen }: Props) {
                     <span className="block truncate text-slate-500">{m.awayTeam}</span>
                   </span>
                   {state === 'finished' && m.score ? (
-                    <span className="shrink-0 rounded-lg bg-slate-800 px-2 py-0.5 font-display text-base font-bold tabular-nums text-white">
+                    <span className="shrink-0 rounded-lg bg-slate-800 px-2 py-0.5 font-display text-base font-bold tabular-nums text-onbrand">
                       {m.score.home}:{m.score.away}
                     </span>
                   ) : state === 'running' ? (
-                    <span className="shrink-0 rounded-full bg-green-500 px-1.5 text-[10px] font-bold uppercase text-white">läuft</span>
+                    <span className="shrink-0 rounded-full bg-green-500 px-1.5 text-[10px] font-bold uppercase text-onbrand">läuft</span>
                   ) : state === 'pending' ? (
                     <span className="shrink-0 text-[10px] font-semibold text-slate-400">Ergebnis folgt</span>
                   ) : null}

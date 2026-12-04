@@ -44,11 +44,11 @@ export function Welcome({ onDone }: Props) {
           {!place ? (
             <>
               <div className="mb-5 text-center">
-                <h2 className="font-display text-[30px] font-bold leading-tight text-bfv-900">Wo möchtest du Fußball schauen?</h2>
+                <h2 className="font-display text-[30px] font-bold leading-tight text-ink">Wo möchtest du Fußball schauen?</h2>
                 <p className="mt-2 text-sm text-slate-600">Gib deinen Ort ein – die App zeigt dir dann alle BFV-Spiele in der Umgebung.</p>
               </div>
 
-              <section aria-label="Ort wählen" className="space-y-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+              <section aria-label="Ort wählen" className="space-y-4 rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-slate-200">
                 <PlaceSearch onSelect={setPlace} autoFocus={false} />
 
                 <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-slate-400" aria-hidden>
@@ -59,7 +59,7 @@ export function Welcome({ onDone }: Props) {
                   type="button"
                   onClick={() => setDialogOpen(true)}
                   disabled={geo.locating}
-                  className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 py-3 font-display text-lg font-semibold tracking-wide text-white shadow-sm transition hover:bg-bfv-800 disabled:opacity-60"
+                  className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 py-3 font-display text-lg font-semibold tracking-wide text-onbrand shadow-sm transition hover:bg-bfv-800 disabled:opacity-60"
                 >
                   {geo.locating ? <Spinner /> : <IconLocate width={20} height={20} />}
                   {geo.locating ? 'Standort wird ermittelt…' : 'Meinen Standort verwenden'}
@@ -76,7 +76,7 @@ export function Welcome({ onDone }: Props) {
               </section>
 
               <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-slate-600">
-                <li className="rounded-2xl bg-white/70 px-2 py-3 ring-1 ring-slate-200">
+                <li className="rounded-2xl bg-surface/70 px-2 py-3 ring-1 ring-slate-200">
                   <span className="mb-1 flex justify-center gap-1" aria-hidden>
                     <span className="h-2.5 w-2.5 rounded-full bg-[#2563eb]" />
                     <span className="h-2.5 w-2.5 rounded-full bg-[#c026d3]" />
@@ -84,11 +84,11 @@ export function Welcome({ onDone }: Props) {
                   </span>
                   Herren, Frauen &amp; Jugend
                 </li>
-                <li className="rounded-2xl bg-white/70 px-2 py-3 ring-1 ring-slate-200">
-                  <IconMap width={18} height={18} className="mx-auto mb-1 text-bfv-700" />
+                <li className="rounded-2xl bg-surface/70 px-2 py-3 ring-1 ring-slate-200">
+                  <IconMap width={18} height={18} className="mx-auto mb-1 text-accent" />
                   Liste &amp; Karte
                 </li>
-                <li className="rounded-2xl bg-white/70 px-2 py-3 ring-1 ring-slate-200">
+                <li className="rounded-2xl bg-surface/70 px-2 py-3 ring-1 ring-slate-200">
                   <IconStar width={18} height={18} className="mx-auto mb-1 text-amber-500" />
                   Meine Vereine
                 </li>
@@ -116,12 +116,12 @@ function Steps({ step }: { step: 1 | 2 }) {
         <li key={n} className="flex items-center gap-2">
           <span
             className={`flex h-6 w-6 items-center justify-center rounded-full ${
-              n <= step ? 'bg-bfv-700 text-white' : 'bg-slate-200 text-slate-500'
+              n <= step ? 'bg-bfv-700 text-onbrand' : 'bg-slate-200 text-slate-500'
             }`}
           >
             {n}
           </span>
-          <span className={n === step ? 'text-bfv-900' : 'text-slate-400'}>{n === 1 ? 'Ort' : 'Verein'}</span>
+          <span className={n === step ? 'text-ink' : 'text-slate-400'}>{n === 1 ? 'Ort' : 'Verein'}</span>
           {n === 1 && <span className="mx-1 h-px w-8 bg-slate-300" aria-hidden />}
         </li>
       ))}
@@ -169,17 +169,17 @@ function ClubStep({
   return (
     <>
       <div className="mb-5 text-center">
-        <h2 className="font-display text-[30px] font-bold leading-tight text-bfv-900">Dein Verein</h2>
+        <h2 className="font-display text-[30px] font-bold leading-tight text-ink">Dein Verein</h2>
         <p className="mt-2 text-sm text-slate-600">
           Füge den bfv.de-Link eines Vereins aus deiner Nähe ein – dann findet die App die Spiele rundherum sofort und zuverlässig.
         </p>
       </div>
 
-      <section aria-label="Verein angeben" className="space-y-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-        <div className="flex items-center gap-2 rounded-xl bg-bfv-50 px-3 py-2 text-sm text-bfv-900">
-          <IconPin width={16} height={16} className="shrink-0 text-bfv-700" />
+      <section aria-label="Verein angeben" className="space-y-4 rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-slate-200">
+        <div className="flex items-center gap-2 rounded-xl bg-bfv-50 px-3 py-2 text-sm text-ink">
+          <IconPin width={16} height={16} className="shrink-0 text-accent" />
           <span className="min-w-0 flex-1 truncate font-semibold">{place.label}</span>
-          <button type="button" onClick={onBack} className="shrink-0 text-xs font-semibold text-bfv-700 underline">
+          <button type="button" onClick={onBack} className="shrink-0 text-xs font-semibold text-accent underline">
             ändern
           </button>
         </div>
@@ -189,7 +189,7 @@ function ClubStep({
             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold">1</span>
             <span>
               Verein auf bfv.de öffnen:{' '}
-              <a href={searchUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-bfv-700 underline">
+              <a href={searchUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-accent underline">
                 Vereine {town ? `in ${town}` : 'in der Nähe'} suchen <IconExternal width={13} height={13} />
               </a>
             </span>
@@ -241,7 +241,7 @@ function ClubStep({
           <button
             type="submit"
             disabled={!link.trim()}
-            className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 py-3 font-display text-lg font-semibold tracking-wide text-white shadow-sm transition hover:bg-bfv-800 disabled:opacity-50"
+            className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 py-3 font-display text-lg font-semibold tracking-wide text-onbrand shadow-sm transition hover:bg-bfv-800 disabled:opacity-50"
           >
             Los geht’s
           </button>

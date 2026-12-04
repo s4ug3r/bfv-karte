@@ -87,11 +87,11 @@ export function PlaceSearch({ onSelect, autoFocus = true }: Props) {
           enterKeyHint="search"
           autoComplete="off"
         />
-        {searching && <Spinner className="absolute right-3 top-1/2 -translate-y-1/2 text-bfv-700" />}
+        {searching && <Spinner className="absolute right-3 top-1/2 -translate-y-1/2 text-accent" />}
       </div>
 
       {suggestions.length > 0 && (
-        <ul id="place-suggestions" className="mt-1.5 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200" aria-label="Vorschläge">
+        <ul id="place-suggestions" className="mt-1.5 overflow-hidden rounded-xl bg-surface ring-1 ring-slate-200" aria-label="Vorschläge">
           {suggestions.map((s) => (
             <li key={`${s.label}|${s.detail}|${s.location.lat}`} className="border-b border-slate-100 last:border-0">
               <button

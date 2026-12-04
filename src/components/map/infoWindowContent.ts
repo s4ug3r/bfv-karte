@@ -26,7 +26,7 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
   const root = el('div', 'w-[min(78vw,300px)] p-4 font-sans text-slate-900');
 
   const top = el('div', 'mb-2 flex items-center gap-2 pr-6');
-  const badge = el('span', 'rounded-full px-2 py-0.5 text-[11px] font-semibold text-white', CATEGORY_LABEL[match.category]);
+  const badge = el('span', 'rounded-full px-2 py-0.5 text-[11px] font-semibold text-onbrand', CATEGORY_LABEL[match.category]);
   badge.style.backgroundColor = CATEGORY_COLOR[match.category];
   top.append(badge);
   if (match.ageClass) top.append(el('span', 'rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700', match.ageClass));
@@ -37,7 +37,7 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
   root.append(
     el(
       'div',
-      'text-sm font-semibold text-bfv-800',
+      'text-sm font-semibold text-ink',
       match.score ? `${formatKickoff(match.kickoff)} · Endstand ${match.score.home}:${match.score.away}` : formatKickoff(match.kickoff),
     ),
   );
@@ -64,7 +64,7 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
   if (onDetails) {
     const details = el(
       'button',
-      'inline-flex items-center gap-1.5 rounded-lg bg-bfv-50 px-3 py-2 text-xs font-semibold text-bfv-800 ring-1 ring-bfv-100 hover:bg-bfv-100',
+      'inline-flex items-center gap-1.5 rounded-lg bg-bfv-50 px-3 py-2 text-xs font-semibold text-ink ring-1 ring-bfv-100 hover:bg-bfv-100',
       'Details',
       { type: 'button' },
     );
@@ -72,7 +72,7 @@ export function createInfoWindowContent(match: MatchWithDistance, origin: LatLng
     actions.append(details);
   }
   actions.append(
-    el('a', 'inline-flex items-center gap-1.5 rounded-lg bg-bfv-700 px-3 py-2 text-xs font-semibold text-white! no-underline hover:bg-bfv-800', 'Route öffnen', {
+    el('a', 'inline-flex items-center gap-1.5 rounded-lg bg-bfv-700 px-3 py-2 text-xs font-semibold text-onbrand! no-underline hover:bg-bfv-800', 'Route öffnen', {
       href: buildRouteUrl(match.venue.location, origin),
       target: '_blank',
       rel: 'noopener noreferrer',

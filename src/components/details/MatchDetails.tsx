@@ -19,6 +19,7 @@ import { formatDistance } from '../../utils/distance';
 import { clubName } from '../../utils/favorites';
 import { recentGames, upcomingGames, type TeamGame } from '../../utils/form';
 import { displayCompetition } from '../../utils/tournaments';
+import { ClubLogo } from '../results/ClubLogo';
 import { buildRouteUrl, formatVenueAddress } from '../../utils/maps';
 import { downloadIcs, shareMatch } from '../../utils/share';
 import { normalizeText } from '../../utils/text';
@@ -68,22 +69,22 @@ export function MatchDetails(p: Props) {
   return (
     <div className="space-y-4">
       {/* Eckdaten */}
-      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
-        <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-bfv-800 to-bfv-700 px-4 py-3 text-white">
+      <section className="overflow-hidden rounded-2xl bg-surface ring-1 ring-slate-200">
+        <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-bfv-800 to-bfv-700 px-4 py-3 text-onbrand">
           <div>
-            <p className="text-xs font-medium text-bfv-100/90">{formatDayHeading(toBerlinDateKey(new Date(m.kickoff)), p.now)}</p>
+            <p className="text-xs font-medium text-onbrand/80">{formatDayHeading(toBerlinDateKey(new Date(m.kickoff)), p.now)}</p>
             <p className="font-display text-3xl font-semibold leading-none tabular-nums">{formatTime(m.kickoff)} Uhr</p>
           </div>
           {m.score ? (
             <div className="text-right">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-bfv-100/90">Endstand</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-onbrand/80">Endstand</p>
               <p className="font-display text-4xl font-bold leading-none tabular-nums">
                 {m.score.home}:{m.score.away}
               </p>
             </div>
           ) : badge ? (
             <span
-              className={`rounded-full px-2.5 py-1 text-xs font-bold ${running ? 'bg-green-500 text-white' : 'bg-white/15 text-white'}`}
+              className={`rounded-full px-2.5 py-1 text-xs font-bold ${running ? 'bg-green-500 text-onbrand' : 'bg-onbrand/15 text-onbrand'}`}
             >
               {badge}
             </span>
@@ -92,7 +93,7 @@ export function MatchDetails(p: Props) {
 
         <div className="space-y-3 p-4">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="rounded-full px-2 py-0.5 font-semibold text-white" style={{ backgroundColor: color }}>
+            <span className="rounded-full px-2 py-0.5 font-semibold text-onbrand" style={{ backgroundColor: color }}>
               {CATEGORY_LABEL[m.category]}
               {m.ageClass ? ` ${m.ageClass}` : ''}
             </span>
@@ -101,13 +102,13 @@ export function MatchDetails(p: Props) {
           </div>
 
           <div className="font-display text-[22px] font-semibold leading-tight text-slate-900">
-            <TeamRow name={m.homeTeam} fav={p.favHome} onToggle={p.onToggleFavorite} />
+            <TeamRow name={m.homeTeam} clubId={m.bfv?.homeClubId} fav={p.favHome} onToggle={p.onToggleFavorite} />
             <p className="my-0.5 text-xs font-sans font-medium uppercase tracking-wider text-slate-400">gegen</p>
-            <TeamRow name={m.awayTeam} fav={p.favAway} onToggle={p.onToggleFavorite} />
+            <TeamRow name={m.awayTeam} clubId={m.bfv?.awayClubId} fav={p.favAway} onToggle={p.onToggleFavorite} />
           </div>
 
           <div className="flex gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
-            <IconPin className="mt-0.5 shrink-0 text-bfv-700" />
+            <IconPin className="mt-0.5 shrink-0 text-accent" />
             <div className="min-w-0">
               <p className="font-semibold text-slate-900">{m.venue.name}</p>
               {address && <p>{address}</p>}
@@ -142,7 +143,7 @@ export function MatchDetails(p: Props) {
       {m.bfv ? (
         <BfvSections match={m} now={p.now} />
       ) : (
-        <p className="rounded-xl bg-white px-4 py-3 text-xs text-slate-500 ring-1 ring-slate-200">
+        <p className="rounded-xl bg-surface px-4 py-3 text-xs text-slate-500 ring-1 ring-slate-200">
           Tabelle, Form und Spielplan gibt es nur mit den Daten der BFV-Schnittstelle.
         </p>
       )}
@@ -150,10 +151,21 @@ export function MatchDetails(p: Props) {
   );
 }
 
-function TeamRow({ name, fav, onToggle }: { name: string; fav: boolean; onToggle: (n: string) => void }) {
+function TeamRow({
+  name,
+  clubId,
+  fav,
+  onToggle,
+}: {
+  name: string;
+  clubId?: string;
+  fav: boolean;
+  onToggle: (n: string) => void;
+}) {
   const club = clubName(name);
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2.5">
+      <ClubLogo clubId={clubId} name={name} size={34} />
       <span className="min-w-0 flex-1">{name}</span>
       <button
         type="button"
@@ -174,23 +186,23 @@ function Actions(p: Props) {
   const m = p.match;
   const [copied, setCopied] = useState(false);
   const tile =
-    'flex flex-col items-center justify-center gap-1 rounded-xl bg-white px-1 py-2.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:opacity-40';
+    'flex flex-col items-center justify-center gap-1 rounded-xl bg-surface px-1 py-2.5 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:opacity-40';
   return (
     <div className="space-y-2">
       <a
         href={buildRouteUrl(m.venue.location, p.origin)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 font-display text-lg font-semibold tracking-wide text-white shadow-sm hover:bg-bfv-800"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 font-display text-lg font-semibold tracking-wide text-onbrand shadow-sm hover:bg-bfv-800"
       >
         <IconRoute width={18} height={18} /> Route zum Platz
       </a>
       <div className="grid grid-cols-4 gap-2">
         <button type="button" className={tile} disabled={!p.mapAvailable} onClick={() => p.onShowOnMap(m.id)}>
-          <IconMap width={20} height={20} className="text-bfv-700" /> Karte
+          <IconMap width={20} height={20} className="text-accent" /> Karte
         </button>
         <button type="button" className={tile} onClick={() => downloadIcs(m)}>
-          <IconCalendar width={20} height={20} className="text-bfv-700" /> Kalender
+          <IconCalendar width={20} height={20} className="text-accent" /> Kalender
         </button>
         <button
           type="button"
@@ -205,13 +217,13 @@ function Actions(p: Props) {
           {copied ? (
             <IconCheck width={20} height={20} className="text-green-600" />
           ) : (
-            <IconShare width={20} height={20} className="text-bfv-700" />
+            <IconShare width={20} height={20} className="text-accent" />
           )}
           {copied ? 'Kopiert' : 'Teilen'}
         </button>
         {m.detailUrl ? (
           <a href={m.detailUrl} target="_blank" rel="noopener noreferrer" className={tile}>
-            <IconExternal width={20} height={20} className="text-bfv-700" /> bfv.de
+            <IconExternal width={20} height={20} className="text-accent" /> bfv.de
           </a>
         ) : (
           <span className={`${tile} opacity-40`} aria-hidden>
@@ -225,9 +237,9 @@ function Actions(p: Props) {
 
 function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+    <section className="rounded-2xl bg-surface p-4 ring-1 ring-slate-200">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h3 className="font-display text-lg font-semibold text-bfv-800">{title}</h3>
+        <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>
         {aside}
       </div>
       {children}
@@ -237,7 +249,7 @@ function Section({ title, children, aside }: { title: string; children: ReactNod
 
 const Loading = () => (
   <p className="flex items-center gap-2 text-sm text-slate-500">
-    <Spinner className="text-bfv-700" /> Wird geladen…
+    <Spinner className="text-accent" /> Wird geladen…
   </p>
 );
 const Failed = ({ what }: { what: string }) => <p className="text-sm text-slate-500">{what} konnte nicht geladen werden.</p>;
@@ -359,7 +371,7 @@ function FormBadges({ games }: { games: TeamGame[] }) {
         <li
           key={g.matchId}
           title={`${g.goalsFor}:${g.goalsAgainst} ${g.home ? 'gegen' : 'bei'} ${g.opponent}`}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white ${OUTCOME_STYLE[g.outcome!]}`}
+          className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-onbrand ${OUTCOME_STYLE[g.outcome!]}`}
         >
           <span aria-hidden>{g.outcome}</span>
           <span className="sr-only">
@@ -381,7 +393,7 @@ function GameList({ games, empty }: { games: TeamGame[]; empty: string }) {
             {formatWeekdayShort(g.kickoff)} {formatDayMonth(g.kickoff)} {formatTime(g.kickoff)}
           </span>
           <span
-            className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${g.home ? 'bg-bfv-100 text-bfv-800' : 'bg-slate-100 text-slate-600'}`}
+            className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold ${g.home ? 'bg-bfv-100 text-ink' : 'bg-slate-100 text-slate-600'}`}
             title={g.home ? 'Heimspiel' : 'Auswärtsspiel'}
           >
             {g.home ? 'H' : 'A'}

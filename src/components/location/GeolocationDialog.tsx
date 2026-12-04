@@ -32,7 +32,7 @@ export function GeolocationDialog({ open, onConfirm, onCancel }: Props) {
       className="m-auto w-[min(92vw,420px)] rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/50"
     >
       <div className="p-6">
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-bfv-50 text-bfv-700">
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-bfv-50 text-accent">
           <IconLocate width={22} height={22} />
         </div>
         <h2 id="geo-title" className="text-lg font-bold text-slate-900">
@@ -55,7 +55,7 @@ export function GeolocationDialog({ open, onConfirm, onCancel }: Props) {
             type="button"
             onClick={onConfirm}
             autoFocus
-            className="rounded-xl bg-bfv-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-bfv-800"
+            className="rounded-xl bg-bfv-700 px-4 py-2.5 text-sm font-semibold text-onbrand hover:bg-bfv-800"
           >
             Standort verwenden
           </button>

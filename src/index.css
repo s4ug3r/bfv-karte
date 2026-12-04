@@ -14,6 +14,12 @@
   --color-bfv-950: #08214a;
   --color-raute: #648abc;
   --color-kreide: #f3f6fa;
+  /* Farb-Rollen – im dunklen Modus unten umgestellt */
+  --color-surface: #ffffff; /* Karten, Kästen, Eingabefelder */
+  --color-onbrand: #ffffff; /* Schrift/Symbole auf BFV-Blau */
+  --color-ink: #0c3063; /* dunkelblaue Überschriften */
+  --color-accent: #144e9c; /* Links, Symbole */
+  --color-maptint: #e8eef5; /* Hintergrund, bis die Karte geladen ist */
   --font-sans: 'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
 }
@@ -22,6 +28,83 @@ html,
 body,
 #root {
   height: 100%;
+}
+
+:root {
+  color-scheme: light;
+  /* Höhe der Kopfzeile – Tagesüberschriften u. Ä. kleben darunter. Beim Runterscrollen am Handy
+     blendet sich die Kopfzeile aus (Klasse hdr-hidden), dann rücken sie nach oben. */
+  --hdr-full: calc(3.5rem + env(safe-area-inset-top));
+  --hdr-h: var(--hdr-full);
+}
+@media (min-width: 640px) {
+  :root {
+    --hdr-full: calc(4rem + env(safe-area-inset-top));
+  }
+}
+:root.hdr-hidden {
+  --hdr-h: env(safe-area-inset-top);
+}
+
+/* ─── Dunkles Design (folgt der Einstellung des Geräts) ───────────────────────
+   Statt jede Komponente einzeln anzupassen, werden die Farb-Rollen und die Grautöne
+   umgestellt: helle Töne werden dunkel und umgekehrt. Markenblau und Kategoriefarben bleiben. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-surface: #142035;
+    --color-ink: #dbe7fb;
+    --color-accent: #8fb8f2;
+    --color-maptint: #0e1829;
+    --color-kreide: #0a1220;
+    --color-bfv-50: #15294a;
+    --color-bfv-100: #1d3a66;
+    --color-slate-50: #101b2d;
+    --color-slate-100: #1a273b;
+    --color-slate-200: #26354b;
+    --color-slate-300: #36485f;
+    --color-slate-400: #6b7d95;
+    --color-slate-500: #94a3b8;
+    --color-slate-600: #b5c1d0;
+    --color-slate-700: #cbd5e1;
+    --color-slate-800: #e2e8f0;
+    --color-slate-900: #f1f5f9;
+    --color-amber-50: #2c2410;
+    --color-amber-100: #3a2f12;
+    --color-amber-200: #5a4716;
+    --color-amber-700: #f2c35b;
+    --color-amber-800: #f5cf78;
+    --color-amber-900: #f8dc9a;
+    --color-amber-950: #fbe8bd;
+    --color-green-50: #0f2a1b;
+    --color-green-200: #1c4a30;
+    --color-green-800: #86efac;
+    --color-red-50: #2e1416;
+    --color-red-200: #5c2328;
+    --color-red-600: #f87171;
+    --color-red-800: #fca5a5;
+    --color-indigo-50: #1e1f4a;
+    --color-indigo-200: #3b3d85;
+    --color-indigo-700: #a5b4fc;
+  }
+  /* Kartenbilder abdunkeln (OSM hat keinen eigenen Nachtstil) */
+  .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6);
+  }
+  .leaflet-container {
+    background: var(--color-maptint);
+  }
+  .bfv-popup .leaflet-popup-content-wrapper,
+  .bfv-popup .leaflet-popup-tip {
+    background: var(--color-surface);
+    color: var(--color-slate-900);
+  }
+  .leaflet-control-zoom a,
+  .leaflet-control-attribution {
+    background: var(--color-surface) !important;
+    color: var(--color-slate-800) !important;
+    border-color: var(--color-slate-200) !important;
+  }
 }
 
 body {
@@ -112,6 +195,18 @@ dialog.sheet[open] {
 }
 @media (prefers-reduced-motion: reduce) {
   dialog.sheet[open] { animation: none; }
+}
+
+/* Sanftes Einblenden von Spielkarten */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-up {
+  animation: fade-up 0.25s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up { animation: none; }
 }
 
 /* Waagerechte Chip-Leisten ohne sichtbaren Scrollbalken */

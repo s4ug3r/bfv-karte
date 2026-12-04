@@ -7,7 +7,7 @@ export function LoadingList() {
     <div className="space-y-2.5" aria-busy="true" aria-live="polite">
       <span className="sr-only">Spiele werden geladen…</span>
       {Array.from({ length: 5 }, (_, i) => (
-        <div key={i} className="flex gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+        <div key={i} className="flex gap-3 rounded-2xl bg-surface p-3 shadow-sm ring-1 ring-slate-200">
           <div className="h-16 w-14 animate-pulse rounded-xl bg-slate-100" />
           <div className="flex-1 space-y-2 py-1">
             <div className="h-3 w-24 animate-pulse rounded bg-slate-100" />
@@ -22,7 +22,7 @@ export function LoadingList() {
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-red-200">
+    <div role="alert" className="rounded-2xl bg-surface p-6 text-center shadow-sm ring-1 ring-red-200">
       <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
         <IconAlert width={22} height={22} />
       </div>
@@ -43,8 +43,8 @@ export interface Suggestion {
 /** Freundlicher leerer Zustand mit konkreten Vorschlägen (Radius/Zeitraum erhöhen, Filter zurücksetzen). */
 export function EmptyState({ title, text, suggestions }: { title: string; text: ReactNode; suggestions: Suggestion[] }) {
   return (
-    <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200">
-      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-bfv-50 text-bfv-700">
+    <div className="rounded-2xl bg-surface p-6 text-center shadow-sm ring-1 ring-slate-200">
+      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-bfv-50 text-accent">
         <IconBall width={24} height={24} />
       </div>
       <h2 className="font-bold text-slate-900">{title}</h2>

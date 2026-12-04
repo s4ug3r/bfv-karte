@@ -95,6 +95,8 @@ export function mapBfvMatch(
       compoundId: m.compoundId,
       homeTeamId: m.homeTeamPermanentId,
       awayTeamId: m.guestTeamPermanentId,
+      homeClubId: m.homeClubId ?? undefined,
+      awayClubId: m.guestClubId ?? undefined,
     },
   };
 }

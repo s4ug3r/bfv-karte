@@ -43,9 +43,9 @@ export function QuickBar(p: Props) {
           onClick={() => setSearchOpen((o) => !o)}
           aria-expanded={searchOpen}
           aria-controls="place-search"
-          className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl bg-white px-3.5 text-left shadow-sm ring-1 ring-slate-200 transition hover:ring-slate-300"
+          className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface px-3.5 text-left shadow-sm ring-1 ring-slate-200 transition hover:ring-slate-300"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bfv-50 text-bfv-700">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bfv-50 text-accent">
             <IconPin width={18} height={18} />
           </span>
           <span className="min-w-0 flex-1">
@@ -65,14 +65,14 @@ export function QuickBar(p: Props) {
           disabled={p.locating}
           aria-label={p.locating ? 'Standort wird ermittelt' : 'Meinen Standort verwenden'}
           title="Meinen Standort verwenden"
-          className="flex min-h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-bfv-700 shadow-sm ring-1 ring-slate-200 transition hover:ring-slate-300 disabled:opacity-60"
+          className="flex min-h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-surface text-accent shadow-sm ring-1 ring-slate-200 transition hover:ring-slate-300 disabled:opacity-60"
         >
-          {p.locating ? <Spinner className="text-bfv-700" /> : <IconLocate width={22} height={22} />}
+          {p.locating ? <Spinner className="text-accent" /> : <IconLocate width={22} height={22} />}
         </button>
       </div>
 
       {searchOpen && (
-        <div id="place-search" className="space-y-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+        <div id="place-search" className="space-y-2 rounded-2xl bg-surface p-3 shadow-sm ring-1 ring-slate-200">
           <PlaceSearch
             onSelect={(l) => {
               p.onSelectPlace(l);
@@ -104,20 +104,20 @@ export function QuickBar(p: Props) {
                 aria-checked={active}
                 onClick={() => p.onCategory(c.value)}
                 className={`flex min-h-12 min-w-0 flex-col items-center justify-center rounded-xl px-1 transition sm:min-h-10 sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 ${
-                  active ? 'bg-bfv-700 text-white shadow-sm' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-slate-300'
+                  active ? 'bg-bfv-700 text-onbrand shadow-sm' : 'bg-surface text-slate-700 ring-1 ring-slate-200 hover:ring-slate-300'
                 }`}
               >
                 <span className="flex items-center gap-1.5 text-[13px] font-semibold sm:text-sm">
                   {c.color && (
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${active ? 'ring-2 ring-white/70' : ''}`}
+                      className={`h-2 w-2 shrink-0 rounded-full ${active ? 'ring-2 ring-onbrand/70' : ''}`}
                       style={{ backgroundColor: c.color }}
                       aria-hidden
                     />
                   )}
                   {c.label}
                 </span>
-                <span className={`text-xs tabular-nums font-medium sm:text-sm ${active ? 'text-white/75' : 'text-slate-400'}`}>
+                <span className={`text-xs tabular-nums font-medium sm:text-sm ${active ? 'text-onbrand/75' : 'text-slate-400'}`}>
                   {p.counts[c.value]}
                 </span>
               </button>
@@ -128,11 +128,11 @@ export function QuickBar(p: Props) {
         <button
           type="button"
           onClick={p.onOpenFilters}
-          className="hidden shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:ring-slate-300 lg:flex"
+          className="hidden shrink-0 items-center gap-1.5 rounded-full bg-surface px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:ring-slate-300 lg:flex"
         >
           <IconSliders width={16} height={16} /> Filter
           {p.extraFilterCount > 0 && (
-            <span className="rounded-full bg-bfv-700 px-1.5 text-[11px] leading-5 text-white">{p.extraFilterCount}</span>
+            <span className="rounded-full bg-bfv-700 px-1.5 text-[11px] leading-5 text-onbrand">{p.extraFilterCount}</span>
           )}
         </button>
       </div>

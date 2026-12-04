@@ -37,9 +37,9 @@ export function MatchList({ matches, activeId, favoriteKeys, weatherFor, onToggl
         <section key={day} aria-labelledby={`day-${day}`}>
           <h2
             id={`day-${day}`}
-            className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 -mx-4 mb-2 flex items-baseline justify-between bg-kreide/95 px-4 pb-1.5 sm:-mx-5 sm:px-5 pt-2 backdrop-blur sm:top-[calc(4rem+env(safe-area-inset-top))] lg:top-0"
+            className="sticky top-[var(--hdr-h)] z-10 -mx-4 mb-2 flex items-baseline justify-between bg-kreide/95 px-4 pb-1.5 pt-2 backdrop-blur transition-[top] duration-300 sm:-mx-5 sm:px-5 lg:top-0"
           >
-            <span className="font-display text-lg font-semibold text-bfv-800">{formatDayHeading(day)}</span>
+            <span className="font-display text-lg font-semibold text-ink">{formatDayHeading(day)}</span>
             <span className="text-xs font-medium text-slate-500">
               {items.length} {items.length === 1 ? 'Spiel' : 'Spiele'}
             </span>

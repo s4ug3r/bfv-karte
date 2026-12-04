@@ -19,6 +19,8 @@ import { FavoritesCard, UpcomingCard } from './components/results/Highlights';
 import { useFavorites } from './hooks/useFavorites';
 import { useNow } from './hooks/useNow';
 import { useOnline } from './hooks/useOnline';
+import { usePullToRefresh } from './hooks/usePullToRefresh';
+import { clearTeamCache } from './services/bfv/bfvClient';
 import { clubKey, involvesFavorite } from './utils/favorites';
 import { Spinner, buttonPrimary, buttonSecondary } from './components/ui';
 import { useFavoriteResults } from './hooks/useFavoriteResults';
@@ -146,6 +148,11 @@ function MainView({
   const result = useMatches(provider, location, filters, true);
   const favorites = useFavorites();
   const online = useOnline();
+  // Zieh zum Aktualisieren (Handy, Listen-Ansicht): frische Spielpläne holen
+  const ptr = usePullToRefresh(async () => {
+    clearTeamCache();
+    await result.refetch();
+  }, online);
   const now = useNow();
 
   // "Nur meine Vereine" wirkt auf Liste, Karte und Zähler
@@ -395,11 +402,11 @@ function MainView({
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
-      <Header />
+      <Header hideOnScroll />
       {!online && (
         <div
           role="status"
-          className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 bg-amber-400 px-4 py-1.5 text-center text-xs font-semibold text-amber-950 sm:top-[calc(4rem+env(safe-area-inset-top))] lg:static"
+          className="sticky top-[var(--hdr-h)] z-30 bg-amber-400 px-4 py-1.5 text-center text-xs font-semibold text-[#3b2a05] transition-[top] duration-300 lg:static"
         >
           Offline – du siehst die zuletzt geladenen Spiele. Karte und Suche brauchen Netz.
         </div>
@@ -414,6 +421,29 @@ function MainView({
         <aside
           className={`${onMapTab ? 'hidden' : 'block'} ${listHidden ? 'lg:hidden' : 'lg:block'} lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-slate-200`}
         >
+          {/* Anzeige für "Zieh zum Aktualisieren" */}
+          <div
+            aria-live="polite"
+            className="flex items-end justify-center overflow-hidden text-xs font-semibold text-slate-500 lg:hidden"
+            style={{ height: ptr.refreshing ? 40 : ptr.pull, transition: ptr.pull ? 'none' : 'height 0.2s ease-out' }}
+          >
+            {(ptr.pull > 0 || ptr.refreshing) && (
+              <span className="mb-2 flex items-center gap-2">
+                {ptr.refreshing ? (
+                  <>
+                    <Spinner className="text-accent" /> Aktualisiere…
+                  </>
+                ) : (
+                  <>
+                    <span className={`inline-block transition-transform ${ptr.ready ? 'rotate-180' : ''}`} aria-hidden>
+                      ↓
+                    </span>
+                    {ptr.ready ? 'Loslassen zum Aktualisieren' : 'Zum Aktualisieren ziehen'}
+                  </>
+                )}
+              </span>
+            )}
+          </div>
           <div className={`px-4 pb-6 pt-4 sm:px-5 ${mapHidden ? 'lg:mx-auto lg:max-w-5xl lg:px-8' : ''}`}>
             <QuickBar
               location={location}
@@ -432,7 +462,7 @@ function MainView({
             />
 
             {areaNeedsAttention && (
-              <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">{areaPanel}</div>
+              <div className="mt-4 rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-slate-200">{areaPanel}</div>
             )}
 
             <div className="mb-3 mt-5">
@@ -484,12 +514,12 @@ function MainView({
             />
             {/* Handy: kurze Zusammenfassung über der Karte */}
             <div className="pointer-events-none absolute inset-x-0 top-3 z-[500] flex justify-center px-14 lg:hidden">
-              <p className="max-w-full truncate rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-md ring-1 ring-slate-200">
+              <p className="max-w-full truncate rounded-full bg-surface/95 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-md ring-1 ring-slate-200">
                 {result.isLoading ? (
                   'Spiele werden gesucht…'
                 ) : (
                   <>
-                    <span className="text-bfv-700">
+                    <span className="text-accent">
                       {shown.length} {shown.length === 1 ? 'Spiel' : 'Spiele'}
                     </span>{' '}
                     · {filters.radiusKm} km um {location.label}
@@ -528,7 +558,7 @@ function MainView({
         }
       >
         <div className="space-y-5">
-          <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+          <div className="rounded-2xl bg-surface p-4 ring-1 ring-slate-200">
             <FilterPanel
               filters={filters}
               counts={result.counts}
@@ -539,7 +569,7 @@ function MainView({
             />
           </div>
           {favorites.list.length > 0 && (
-            <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl bg-white px-4 ring-1 ring-slate-200">
+            <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl bg-surface px-4 ring-1 ring-slate-200">
               <span className="text-sm font-semibold text-slate-700">Nur meine Vereine</span>
               <input
                 type="checkbox"
@@ -549,7 +579,7 @@ function MainView({
               />
             </label>
           )}
-          {usesBfvSources && <div className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">{areaPanel}</div>}
+          {usesBfvSources && <div className="rounded-2xl bg-surface p-4 ring-1 ring-slate-200">{areaPanel}</div>}
         </div>
       </Sheet>
 
@@ -564,7 +594,7 @@ function MainView({
           <Suspense
             fallback={
               <p className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
-                <Spinner className="text-bfv-700" /> Wird geladen…
+                <Spinner className="text-accent" /> Wird geladen…
               </p>
             }
           >

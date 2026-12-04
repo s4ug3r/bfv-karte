@@ -119,7 +119,7 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(o.value)}
             className={`flex-1 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium transition
               ${size === 'sm' ? 'min-h-9 px-1.5 py-1.5 text-xs sm:px-2' : 'min-h-10 px-3 py-2 text-sm'}
-              ${active ? 'bg-white text-bfv-900 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}`}
+              ${active ? 'bg-surface text-ink shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900 hover:bg-surface/60'}`}
           >
             {o.label}
           </button>
@@ -149,14 +149,14 @@ export function Spinner({ className = '' }: { className?: string }) {
 
 /* text-base auf dem Handy: iOS zoomt sonst beim Antippen in Felder unter 16 px hinein. */
 export const inputClass =
-  'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-bfv-600 focus:outline-none focus:ring-2 focus:ring-bfv-600/20';
+  'w-full rounded-xl border border-slate-300 bg-surface px-3 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-bfv-600 focus:outline-none focus:ring-2 focus:ring-bfv-600/20';
 
 export const buttonPrimary =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-bfv-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-bfv-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 py-2.5 text-sm font-semibold text-onbrand shadow-sm transition hover:bg-bfv-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-bfv-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 
 export const buttonSecondary =
-  'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-bfv-600 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-surface px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-bfv-600 disabled:cursor-not-allowed disabled:opacity-50';
 
 /** Hauptaktion einer Seite – groß, in BFV-Blau. */
 export const buttonHighlight =
-  'inline-flex items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 py-3 font-display text-lg font-semibold tracking-wide text-white shadow-sm transition hover:bg-bfv-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-bfv-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-bfv-700 px-4 py-3 font-display text-lg font-semibold tracking-wide text-onbrand shadow-sm transition hover:bg-bfv-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-bfv-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';

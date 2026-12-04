@@ -188,6 +188,20 @@ export async function fetchClubName(clubId: string, signal?: AbortSignal): Promi
   }
 }
 
+/** Vereinswappen: nur, wenn der Verein es freigegeben hat (logoPublic) und es eine https-Adresse ist. */
+export async function fetchClubLogo(clubId: string): Promise<string | null> {
+  try {
+    const res = (await client.getClubInformationById({ params: { clubId } })) as unknown as {
+      data?: { club?: { logoUrl?: string; logoPublic?: boolean } };
+    };
+    const club = res.data?.club;
+    const url = club?.logoUrl?.trim();
+    return club?.logoPublic && url && /^https:\/\//.test(url) ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Alle Mannschaften eines Vereins von seiner bfv.de-Vereinsseite
  * (https://www.bfv.de/vereine/verein/{clubId}). Die Widget-Schnittstelle bietet dafür keinen
@@ -225,6 +239,11 @@ export function fetchTeamMatchesCached(teamPermanentId: string, signal?: AbortSi
   teamCache.set(teamPermanentId, { at: Date.now(), value });
   value.catch(() => teamCache.delete(teamPermanentId)); // Fehler nicht cachen
   return value;
+}
+
+/** Zwischenspeicher leeren (Zieh zum Aktualisieren) – die nächste Abfrage holt frische Spielpläne. */
+export function clearTeamCache(): void {
+  teamCache.clear();
 }
 
 // ─── Ladefortschritt (für die Anzeige "120 / 640 Mannschaften") ────────────

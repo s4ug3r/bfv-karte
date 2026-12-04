@@ -19,8 +19,8 @@ export const MapPanel = forwardRef<MapViewHandle, Props>(function MapPanel(props
   return (
     <Suspense
       fallback={
-        <div className="flex h-full w-full items-center justify-center bg-[#e8eef5] text-sm text-slate-600">
-          <Spinner className="mr-2 text-bfv-700" /> Karte wird geladen…
+        <div className="flex h-full w-full items-center justify-center bg-maptint text-sm text-slate-600">
+          <Spinner className="mr-2 text-accent" /> Karte wird geladen…
         </div>
       }
     >

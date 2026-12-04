@@ -205,7 +205,7 @@ export const MapView = forwardRef<MapViewHandle, Props>(function MapView({ locat
   return (
     <div
       ref={containerRef}
-      className="h-full w-full bg-[#e8eef5]"
+      className="h-full w-full bg-maptint"
       role="region"
       aria-label="Karte mit Spielen in der Nähe"
     />

@@ -95,7 +95,10 @@ Hinweis: Umgebungsvariablen (`.env`) werden beim Build eingebacken – also vor 
 - **Als Nächstes:** Die drei Spiele, die als Nächstes anfangen – laufende Spiele sind mit „läuft“ markiert und bleiben bis ca. 110 Minuten nach Anpfiff sichtbar.
 - **Offline-Modus:** Ein Service Worker (`public/sw.js`) speichert die App-Dateien; ohne Netz startet die App mit den zuletzt geladenen Spielen und einem Hinweisbalken. BFV-Anfragen und Kartenbilder laufen nie über diesen Speicher.
 - **Spiel teilen & Kalender:** Jedes Spiel lässt sich per Teilen-Menü (WhatsApp, Signal …) verschicken oder als Termin (.ics) in den Kalender übernehmen.
-- **Als App installierbar:** Web-App-Manifest und Icons – am Handy über „Zum Home-Bildschirm“ wie eine App nutzbar.
+- **Als App installierbar:** Web-App-Manifest und Icons (Standort-Pin mit Ball auf BFV-Blau) – am Handy über „Zum Home-Bildschirm“ wie eine App nutzbar.
+- **Dunkles Design:** Folgt automatisch der Geräteeinstellung – inklusive abgedunkelter Karte. Umgesetzt über Farb-Rollen (`surface`, `ink`, `accent`, `onbrand`, `maptint`) in `src/index.css`.
+- **Vereinswappen:** Spielkarten und Details zeigen das Wappen, sofern der Verein es beim BFV freigegeben hat (sonst ein farbiges Kürzel). Wappen-Adressen werden 30 Tage im Browser gemerkt.
+- **Handy-Komfort:** Die Kopfzeile blendet sich beim Runterscrollen aus und beim Hochscrollen wieder ein; „Zieh zum Aktualisieren“ oben in der Liste holt frische Spielpläne.
 - **Filter:** Alle / Herren / Frauen / Jugend (mit Trefferzählern; Juniorinnen zählen zur Jugend), Zeitraum (Heute, Dieses Wochenende, 7/14/30 Tage, eigener Zeitraum), Altersklasse U7–U19 bzw. Ligastufe (Bayernliga … B-Klasse), Freitext für Verein, Liga oder Ort.
 - **Karte:** Marker in **Blau (Herren, „H“)**, **Grün (Jugend, „J“)**, **Grau (unklar, „?“)**, Marker-Clustering, InfoWindow mit Datum/Uhrzeit, Paarung, Liga, Spielstätte, Entfernung, „Route öffnen“ und BFV-Link. Mehrere Spiele auf derselben Anlage werden minimal versetzt, damit jedes anklickbar bleibt.
 - **Liste:** nach Spieltag gruppiert, sortiert nach Anstoß (dann Entfernung), mit „Auf Karte zeigen“ (zentriert + öffnet InfoWindow) und „Route öffnen“.

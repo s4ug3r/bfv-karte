@@ -61,9 +61,9 @@ export function AreaPanel(p: Props) {
 
       {/* Laufende Erkundung */}
       {p.running && p.progress && (
-        <div className="space-y-2 rounded-xl bg-bfv-50 p-3 text-sm text-bfv-900" aria-live="polite">
+        <div className="space-y-2 rounded-xl bg-bfv-50 p-3 text-sm text-ink" aria-live="polite">
           <div className="flex items-center gap-2 font-semibold">
-            <Spinner className="text-bfv-700" /> Umgebung wird erkundet…
+            <Spinner className="text-accent" /> Umgebung wird erkundet…
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-bfv-100">
             <div
@@ -76,11 +76,11 @@ export function AreaPanel(p: Props) {
           <p className="text-xs">
             {p.progress.done} Vereine erkundet, {p.progress.queued} ausstehend, {p.progress.teams} Mannschaften
           </p>
-          <p className="truncate text-xs text-bfv-700">{p.progress.step}</p>
+          <p className="truncate text-xs text-accent">{p.progress.step}</p>
           <button type="button" className={buttonSecondary} onClick={p.onCancel}>
             Abbrechen
           </button>
-          <p className="text-[11px] text-bfv-700">
+          <p className="text-[11px] text-accent">
             Bereits Erkundetes bleibt erhalten. Das Ergebnis wird 30 Tage gespeichert.
           </p>
         </div>
@@ -97,7 +97,7 @@ export function AreaPanel(p: Props) {
       {!p.running && !p.covered && (
         <>
             <div className="space-y-2.5 rounded-xl bg-bfv-50 p-3 ring-1 ring-bfv-100">
-              <p className="text-sm text-bfv-900">
+              <p className="text-sm text-ink">
                 {stats.clubs === 0 ? (
                   <>
                     <strong>Einmalig:</strong> Die App sucht selbst alle Vereine im Umkreis von {p.radiusKm} km –
@@ -111,13 +111,13 @@ export function AreaPanel(p: Props) {
                 {stats.clubs === 0 ? 'Umgebung erkunden' : `Umgebung erkunden (ca. ${minutes} Min.)`}
               </button>
               {p.radiusKm >= 50 && (
-                <p className="text-[11px] text-bfv-800">
+                <p className="text-[11px] text-ink">
                   Bei {p.radiusKm} km sind es schnell mehrere hundert Vereine. Ein kleinerer Radius ist deutlich schneller.
                 </p>
               )}
 
-              <details className="group rounded-lg bg-white/70 px-3 py-2 text-xs text-slate-600 ring-1 ring-bfv-100" open={!!seedError}>
-                <summary className="cursor-pointer select-none font-medium text-bfv-800">
+              <details className="group rounded-lg bg-surface/70 px-3 py-2 text-xs text-slate-600 ring-1 ring-bfv-100" open={!!seedError}>
+                <summary className="cursor-pointer select-none font-medium text-ink">
                   Optional: eigenen Verein angeben (geht schneller)
                 </summary>
                 <form onSubmit={submit} className="mt-2 space-y-2">

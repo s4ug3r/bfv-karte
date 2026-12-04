@@ -7,6 +7,7 @@ import { displayCompetition } from '../../utils/tournaments';
 import { formatDistance } from '../../utils/distance';
 import { clubName } from '../../utils/favorites';
 import { IconStar, IndoorBadge } from '../ui';
+import { ClubLogo } from './ClubLogo';
 
 interface Props {
   match: MatchWithDistance;
@@ -38,8 +39,8 @@ export const MatchCard = memo(function MatchCard({
   return (
     <article
       id={`match-${match.id}`}
-      className={`relative flex scroll-mt-28 overflow-hidden rounded-2xl shadow-sm shadow-bfv-950/5 ring-1 transition
-        hover:shadow-md active:scale-[0.99] ${over ? 'bg-slate-50' : 'bg-white'} ${active ? 'ring-2 ring-raute' : 'ring-slate-200'}`}
+      className={`animate-fade-up relative flex scroll-mt-28 overflow-hidden rounded-2xl shadow-sm shadow-bfv-950/5 ring-1 transition
+        hover:shadow-md active:scale-[0.99] ${over ? 'bg-slate-50' : 'bg-surface'} ${active ? 'ring-2 ring-raute' : 'ring-slate-200'}`}
     >
       {/* Kategorie-Farbstreifen + Anstoß bzw. Endstand */}
       <div className="flex w-[4.25rem] shrink-0 flex-col items-center justify-center gap-1 border-r border-slate-100 py-3 sm:w-[4.75rem]">
@@ -51,14 +52,14 @@ export const MatchCard = memo(function MatchCard({
             <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Ende · {formatTime(match.kickoff)}</span>
           </>
         ) : (
-          <span className={`font-display text-[22px] font-semibold leading-none tabular-nums ${over ? 'text-slate-400' : 'text-bfv-900'}`}>
+          <span className={`font-display text-[22px] font-semibold leading-none tabular-nums ${over ? 'text-slate-400' : 'text-ink'}`}>
             {formatTime(match.kickoff)}
           </span>
         )}
         {state === 'finished' ? null : state === 'pending' ? (
           <span className="text-center text-[10px] font-semibold leading-tight text-slate-500">Ergebnis folgt</span>
         ) : state === 'running' ? (
-          <span className="rounded-full bg-green-500 px-1.5 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className="rounded-full bg-green-500 px-1.5 text-[10px] font-bold uppercase tracking-wide text-onbrand">
             läuft
           </span>
         ) : weather ? (
@@ -81,8 +82,8 @@ export const MatchCard = memo(function MatchCard({
         </div>
 
         <h3 className="mt-1 font-display text-[17px] font-semibold leading-snug text-slate-900 sm:text-[18px]">
-          <TeamLine name={match.homeTeam} fav={favHome} onToggle={onToggleFavorite} />
-          <TeamLine name={match.awayTeam} fav={favAway} onToggle={onToggleFavorite} muted />
+          <TeamLine name={match.homeTeam} clubId={match.bfv?.homeClubId} fav={favHome} onToggle={onToggleFavorite} />
+          <TeamLine name={match.awayTeam} clubId={match.bfv?.awayClubId} fav={favAway} onToggle={onToggleFavorite} muted />
         </h3>
 
         <p className="mt-0.5 truncate pr-1 text-xs text-slate-500">{match.venue.name}</p>
@@ -107,11 +108,13 @@ export const MatchCard = memo(function MatchCard({
 /** Mannschaftsname mit Stern zum Merken des Vereins. */
 function TeamLine({
   name,
+  clubId,
   fav,
   muted = false,
   onToggle,
 }: {
   name: string;
+  clubId?: string;
   fav: boolean;
   muted?: boolean;
   onToggle: (teamName: string) => void;
@@ -120,6 +123,9 @@ function TeamLine({
   return (
     <span className="flex items-center gap-0.5">
       {muted && <span className="sr-only">gegen </span>}
+      <span className="mr-1.5">
+        <ClubLogo clubId={clubId} name={name} size={20} />
+      </span>
       <span className={`min-w-0 truncate ${muted ? 'text-slate-500' : ''}`}>{name}</span>
       <button
         type="button"

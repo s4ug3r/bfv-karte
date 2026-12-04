@@ -58,6 +58,9 @@ export interface BfvRefs {
   compoundId: string;
   homeTeamId: string;
   awayTeamId: string;
+  /** Vereins-IDs (für Wappen) – fehlen bei manchen Spielen */
+  homeClubId?: string;
+  awayClubId?: string;
 }
 
 /** Spiel mit garantiert vorhandenen Koordinaten der Spielstätte. */

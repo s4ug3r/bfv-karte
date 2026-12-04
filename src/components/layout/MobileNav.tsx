@@ -21,13 +21,13 @@ export function MobileNav({ tab, count, loading, filterCount, filtersOpen, onTab
   return (
     <nav
       aria-label="Ansicht"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgb(8_33_74/0.08)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgb(8_33_74/0.08)] backdrop-blur lg:hidden"
     >
       <div className="mx-auto grid h-16 max-w-md grid-cols-3 px-2">
         <NavButton active={tab === 'liste' && !filtersOpen} onClick={() => onTabChange('liste')} label="Liste">
           <IconList width={22} height={22} />
           {!loading && (
-            <Badge className="bg-bfv-700 text-white">{count > 99 ? '99+' : count}</Badge>
+            <Badge className="bg-bfv-700 text-onbrand">{count > 99 ? '99+' : count}</Badge>
           )}
         </NavButton>
         <NavButton active={tab === 'karte'} onClick={() => onTabChange('karte')} label="Karte">
@@ -35,7 +35,7 @@ export function MobileNav({ tab, count, loading, filterCount, filtersOpen, onTab
         </NavButton>
         <NavButton active={tab === 'liste' && filtersOpen} onClick={onFilters} label="Filter">
           <IconSliders width={22} height={22} />
-          {filterCount > 0 && <Badge className="bg-raute text-white">{filterCount}</Badge>}
+          {filterCount > 0 && <Badge className="bg-raute text-onbrand">{filterCount}</Badge>}
         </NavButton>
       </div>
     </nav>
@@ -59,7 +59,7 @@ function NavButton({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition ${
-        active ? 'text-bfv-700' : 'text-slate-500 active:text-slate-800'
+        active ? 'text-accent' : 'text-slate-500 active:text-slate-800'
       }`}
     >
       <span
@@ -77,7 +77,7 @@ function NavButton({
 function Badge({ className, children }: { className: string; children: ReactNode }) {
   return (
     <span
-      className={`absolute -top-1 right-0.5 min-w-[1.25rem] rounded-full px-1 text-center text-[10px] leading-[1.25rem] tabular-nums ring-2 ring-white ${className}`}
+      className={`absolute -top-1 right-0.5 min-w-[1.25rem] rounded-full px-1 text-center text-[10px] leading-[1.25rem] tabular-nums ring-2 ring-surface ${className}`}
     >
       {children}
     </span>

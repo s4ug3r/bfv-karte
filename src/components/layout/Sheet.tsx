@@ -80,7 +80,7 @@ export function Sheet({ open, onClose, title, ariaLabel, children, footer }: Pro
       {open && (
         <>
           <div
-            className="relative shrink-0 touch-none border-b border-slate-200 bg-white px-4 pb-3 pt-2 lg:touch-auto lg:pt-4"
+            className="relative shrink-0 touch-none border-b border-slate-200 bg-surface px-4 pb-3 pt-2 lg:touch-auto lg:pt-4"
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
@@ -88,7 +88,7 @@ export function Sheet({ open, onClose, title, ariaLabel, children, footer }: Pro
           >
             <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-300 lg:hidden" aria-hidden />
             <div className="flex items-center gap-3">
-              <div className="min-w-0 flex-1 font-display text-xl font-semibold text-bfv-900">{title}</div>
+              <div className="min-w-0 flex-1 font-display text-xl font-semibold text-ink">{title}</div>
               <button
                 type="button"
                 onClick={onClose}
@@ -108,7 +108,7 @@ export function Sheet({ open, onClose, title, ariaLabel, children, footer }: Pro
             {children}
           </div>
           {footer && (
-            <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div className="shrink-0 border-t border-slate-200 bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
               {footer}
             </div>
           )}
