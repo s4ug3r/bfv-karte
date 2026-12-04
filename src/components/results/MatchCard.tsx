@@ -82,8 +82,8 @@ export const MatchCard = memo(function MatchCard({
         </div>
 
         <h3 className="mt-1 font-display text-[17px] font-semibold leading-snug text-slate-900 sm:text-[18px]">
-          <TeamLine name={match.homeTeam} clubId={match.bfv?.homeClubId} fav={favHome} onToggle={onToggleFavorite} />
-          <TeamLine name={match.awayTeam} clubId={match.bfv?.awayClubId} fav={favAway} onToggle={onToggleFavorite} muted />
+          <TeamLine name={match.homeTeam} clubId={match.bfv?.homeClubId} logoHidden={match.bfv?.homeLogoPrivate} fav={favHome} onToggle={onToggleFavorite} />
+          <TeamLine name={match.awayTeam} clubId={match.bfv?.awayClubId} logoHidden={match.bfv?.awayLogoPrivate} fav={favAway} onToggle={onToggleFavorite} muted />
         </h3>
 
         <p className="mt-0.5 truncate pr-1 text-xs text-slate-500">{match.venue.name}</p>
@@ -109,12 +109,14 @@ export const MatchCard = memo(function MatchCard({
 function TeamLine({
   name,
   clubId,
+  logoHidden,
   fav,
   muted = false,
   onToggle,
 }: {
   name: string;
   clubId?: string;
+  logoHidden?: boolean;
   fav: boolean;
   muted?: boolean;
   onToggle: (teamName: string) => void;
@@ -124,7 +126,7 @@ function TeamLine({
     <span className="flex items-center gap-0.5">
       {muted && <span className="sr-only">gegen </span>}
       <span className="mr-1.5">
-        <ClubLogo clubId={clubId} name={name} size={20} />
+        <ClubLogo clubId={clubId} hidden={logoHidden} name={name} size={20} />
       </span>
       <span className={`min-w-0 truncate ${muted ? 'text-slate-500' : ''}`}>{name}</span>
       <button

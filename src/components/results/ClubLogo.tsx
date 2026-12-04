@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { cachedClubLogo, loadClubLogo } from '../../services/bfv/clubLogos';
+import { useEffect, useState } from 'react';
+import { clubLogoUrl } from '../../services/bfv/bfvClient';
 import { townFromClubName } from '../../services/osm';
 import { clubName } from '../../utils/favorites';
 import { hashString } from '../../utils/text';
@@ -9,6 +9,8 @@ interface Props {
   /** Mannschafts- oder Vereinsname – für das Kürzel, falls es kein Wappen gibt */
   name: string;
   size?: number;
+  /** Verein hat sein Wappen gesperrt → nur Kürzel */
+  hidden?: boolean;
 }
 
 /** Farbiges Kürzel aus dem Ortsnamen ("TSV Traunreut" → "Tr"), Farbe fest je Verein. */
@@ -29,36 +31,16 @@ function Initials({ name, size }: { name: string; size: number }) {
 }
 
 /**
- * Vereinswappen (nur vom Verein freigegebene, über die BFV-Schnittstelle). Lädt erst, wenn es
- * sichtbar wird; ohne Wappen oder bei Ladefehler erscheint das Kürzel.
+ * Vereinswappen vom BFV (nur, wenn der Verein es nicht gesperrt hat). Der Browser lädt es erst,
+ * wenn es ins Bild kommt; ohne Wappen oder bei Ladefehler erscheint das Kürzel.
  */
-export function ClubLogo({ clubId, name, size = 22 }: Props) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [url, setUrl] = useState<string | undefined>(() => (clubId ? cachedClubLogo(clubId) : ''));
+export function ClubLogo({ clubId, name, size = 22, hidden = false }: Props) {
+  const url = clubId && !hidden ? clubLogoUrl(clubId) : null;
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (!clubId || url !== undefined) return;
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    let cancelled = false;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        io.disconnect();
-        void loadClubLogo(clubId).then((u) => !cancelled && setUrl(u));
-      },
-      { rootMargin: '200px' },
-    );
-    io.observe(el);
-    return () => {
-      cancelled = true;
-      io.disconnect();
-    };
-  }, [clubId, url]);
+  useEffect(() => setFailed(false), [url]);
 
   return (
-    <span ref={ref} className="inline-flex shrink-0" style={{ width: size, height: size }}>
+    <span className="inline-flex shrink-0" style={{ width: size, height: size }}>
       {url && !failed ? (
         <img
           src={url}

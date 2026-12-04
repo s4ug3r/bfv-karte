@@ -102,9 +102,9 @@ export function MatchDetails(p: Props) {
           </div>
 
           <div className="font-display text-[22px] font-semibold leading-tight text-slate-900">
-            <TeamRow name={m.homeTeam} clubId={m.bfv?.homeClubId} fav={p.favHome} onToggle={p.onToggleFavorite} />
+            <TeamRow name={m.homeTeam} clubId={m.bfv?.homeClubId} logoHidden={m.bfv?.homeLogoPrivate} fav={p.favHome} onToggle={p.onToggleFavorite} />
             <p className="my-0.5 text-xs font-sans font-medium uppercase tracking-wider text-slate-400">gegen</p>
-            <TeamRow name={m.awayTeam} clubId={m.bfv?.awayClubId} fav={p.favAway} onToggle={p.onToggleFavorite} />
+            <TeamRow name={m.awayTeam} clubId={m.bfv?.awayClubId} logoHidden={m.bfv?.awayLogoPrivate} fav={p.favAway} onToggle={p.onToggleFavorite} />
           </div>
 
           <div className="flex gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
@@ -154,18 +154,20 @@ export function MatchDetails(p: Props) {
 function TeamRow({
   name,
   clubId,
+  logoHidden,
   fav,
   onToggle,
 }: {
   name: string;
   clubId?: string;
+  logoHidden?: boolean;
   fav: boolean;
   onToggle: (n: string) => void;
 }) {
   const club = clubName(name);
   return (
     <div className="flex items-center gap-2.5">
-      <ClubLogo clubId={clubId} name={name} size={34} />
+      <ClubLogo clubId={clubId} hidden={logoHidden} name={name} size={34} />
       <span className="min-w-0 flex-1">{name}</span>
       <button
         type="button"

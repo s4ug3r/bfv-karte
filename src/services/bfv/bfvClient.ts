@@ -25,9 +25,11 @@ export interface BfvMatch {
   homeTeamName: string;
   homeTeamPermanentId: string;
   homeClubId: string | null;
+  homeLogoPrivate?: boolean;
   guestTeamName: string;
   guestTeamPermanentId: string;
   guestClubId: string | null;
+  guestLogoPrivate?: boolean;
   result: string;
   prePublished: boolean;
 }
@@ -188,18 +190,14 @@ export async function fetchClubName(clubId: string, signal?: AbortSignal): Promi
   }
 }
 
-/** Vereinswappen: nur, wenn der Verein es freigegeben hat (logoPublic) und es eine https-Adresse ist. */
-export async function fetchClubLogo(clubId: string): Promise<string | null> {
-  try {
-    const res = (await client.getClubInformationById({ params: { clubId } })) as unknown as {
-      data?: { club?: { logoUrl?: string; logoPublic?: boolean } };
-    };
-    const club = res.data?.club;
-    const url = club?.logoUrl?.trim();
-    return club?.logoPublic && url && /^https:\/\//.test(url) ? url : null;
-  } catch {
-    return null;
-  }
+/**
+ * Wappen eines Vereins direkt vom BFV-Medienserver (99×99-PNG, wie in den BFV-Widgets) –
+ * ohne zusätzliche Abfrage, die Adresse ergibt sich aus der Vereins-ID.
+ */
+const BFV_VERBAND_ID = '00ES8GNCQK000000VV0AG08LVUPGND5I';
+export function clubLogoUrl(clubId: string): string | null {
+  if (!/^[0-9A-Z]{32}$/.test(clubId)) return null;
+  return `https://app.bfv.de/export.media/-/action/getLogo/format/7/id/${clubId}/verband/${BFV_VERBAND_ID}/strat_code/bfv`;
 }
 
 /**

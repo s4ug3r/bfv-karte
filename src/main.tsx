@@ -35,7 +35,8 @@ root.render(
         persistOptions={{
           persister,
           maxAge: config.cache.matchesMaxAgeMs,
-          buster: config.cacheVersion,
+          // "-2": ältere gespeicherte Spiele hatten noch keine Vereins-IDs (für die Wappen)
+          buster: `${config.cacheVersion}-2`,
           // Nur die Spiellisten speichern (für Offline und schnellen Start). Spielpläne, Tabellen
           // und Wetter sind groß und schnell nachgeladen – sie würden localStorage nur aufblähen.
           dehydrateOptions: {

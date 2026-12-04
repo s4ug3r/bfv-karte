@@ -61,6 +61,9 @@ export interface BfvRefs {
   /** Vereins-IDs (für Wappen) – fehlen bei manchen Spielen */
   homeClubId?: string;
   awayClubId?: string;
+  /** Verein hat sein Wappen nicht freigegeben */
+  homeLogoPrivate?: boolean;
+  awayLogoPrivate?: boolean;
 }
 
 /** Spiel mit garantiert vorhandenen Koordinaten der Spielstätte. */
